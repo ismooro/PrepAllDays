@@ -1,1812 +1,2971 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <!-- Optimisation iPhone 17 Pro : viewport-fit=cover pour gérer la Dynamic Island et la barre d'accueil -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  
-  <!-- Configuration PWA / Écran d'accueil iOS Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Lenny HB" />
+  <meta name="apple-mobile-web-app-title" content="HB Prep" />
   <meta name="theme-color" content="#000000" />
-  <meta name="format-detection" content="telephone=no" />
+  <title>HB Prep</title>
 
-  <!-- Icône personnalisée iPhone 17 Pro (Écran d'accueil) & Manifeste PWA intégré -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230EA5E9'/%3E%3Cstop offset='100%25' stop-color='%231D4ED8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23000000'/%3E%3Crect x='14' y='14' width='152' height='152' rx='32' fill='url(%23g)'/%3E%3Ctext x='90' y='108' font-family='-apple-system,sans-serif' font-weight='900' font-size='64' fill='%23FFFFFF' text-anchor='middle'%3EHB%3C/text%3E%3Ccircle cx='138' cy='44' r='16' fill='%23F97316'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22LENNY%20HB%20%2F%2F%20Pr%C3%A9pa%20U18%22%2C%22short_name%22%3A%22Lenny%20HB%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D" />
-
-  <title>Prépa HandBall</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Police Inter & Système Apple -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Icônes et Manifeste PWA générés en PNG haute résolution au chargement (compatible iOS Safari & Android) -->
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favicon-link" rel="icon" type="image/png" sizes="32x32" href="" />
+  <link id="manifest-link" rel="manifest" href="" />
 
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            oled: '#000000',
-            surface: '#111318',
-            surfaceHighlight: '#1A1D26',
-            courtBlue: '#0EA5E9',
-            courtOrange: '#F97316',
-          }
+    /* Génération immédiate du logo HB Prep en PNG (offscreen canvas) pour l'écran d'accueil iOS/Android */
+    (function () {
+      function renderLogoPng(size, rounded) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const s = size / 512;
+
+        ctx.save();
+        if (rounded) {
+          const r = 112 * s;
+          ctx.beginPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(size - r, 0);
+          ctx.quadraticCurveTo(size, 0, size, r);
+          ctx.lineTo(size, size - r);
+          ctx.quadraticCurveTo(size, size, size - r, size);
+          ctx.lineTo(r, size);
+          ctx.quadraticCurveTo(0, size, 0, size - r);
+          ctx.lineTo(0, r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.closePath();
+          ctx.clip();
         }
+
+        // Fond OLED sombre #0b0b0d
+        ctx.fillStyle = '#0b0b0d';
+        ctx.fillRect(0, 0, size, size);
+
+        // Halo radial orange #ff6b00
+        const glow = ctx.createRadialGradient(size * 0.5, size * 0.34, 16 * s, size * 0.5, size * 0.42, 260 * s);
+        glow.addColorStop(0, 'rgba(255, 107, 0, 0.38)');
+        glow.addColorStop(0.55, 'rgba(255, 107, 0, 0.08)');
+        glow.addColorStop(1, 'rgba(11, 11, 13, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+
+        // Bordure géométrique subtile
+        ctx.strokeStyle = 'rgba(255, 107, 0, 0.35)';
+        ctx.lineWidth = 8 * s;
+        ctx.strokeRect(18 * s, 18 * s, size - 36 * s, size - 36 * s);
+
+        // Arc de trajectoire dynamique
+        ctx.strokeStyle = '#ff6b00';
+        ctx.lineWidth = 22 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(256 * s, 212 * s, 134 * s, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.stroke();
+
+        // Point de vitesse en bout de trajectoire
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(384 * s, 178 * s, 16 * s, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ballon de handball stylisé
+        const ballX = 256 * s;
+        const ballY = 186 * s;
+        const ballR = 68 * s;
+        const ballGrad = ctx.createLinearGradient(ballX - ballR, ballY - ballR, ballX + ballR, ballY + ballR);
+        ballGrad.addColorStop(0, '#ff8c33');
+        ballGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = ballGrad;
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Coutures géométriques du ballon
+        ctx.strokeStyle = 'rgba(11, 11, 13, 0.85)';
+        ctx.lineWidth = 10 * s;
+        ctx.beginPath();
+        ctx.arc(ballX - 38 * s, ballY, 56 * s, -0.85, 0.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(ballX + 38 * s, ballY, 56 * s, Math.PI - 0.85, Math.PI + 0.85);
+        ctx.stroke();
+
+        // Monogramme HB net
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.round(142 * s)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('HB', size / 2, 368 * s);
+
+        // Sous-ligne d'accent
+        ctx.fillStyle = '#ff6b00';
+        ctx.fillRect(192 * s, 434 * s, 128 * s, 12 * s);
+
+        ctx.restore();
+        return c.toDataURL('image/png');
       }
-    };
+
+      try {
+        const icon180 = renderLogoPng(180, false);
+        const icon32 = renderLogoPng(32, true);
+        const icon192 = renderLogoPng(192, false);
+        const icon512 = renderLogoPng(512, false);
+
+        const appleLink = document.getElementById('apple-touch-icon-link');
+        if (appleLink) appleLink.href = icon180;
+
+        const favLink = document.getElementById('favicon-link');
+        if (favLink) favLink.href = icon32;
+
+        const manifest = {
+          name: 'HB Prep',
+          short_name: 'HB Prep',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#000000',
+          theme_color: '#000000',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('manifest-link');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+      } catch (_) {}
+    })();
   </script>
 
   <style>
-    /* Reset et optimisations tactiles iOS 120Hz ProMotion */
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+    :root {
+      --bg: #000000;
+      --surface: #0f1116;
+      --surface-2: #171a22;
+      --border: #242936;
+      --accent: #ff6b00;
+      --accent-soft: rgba(255, 107, 0, 0.16);
+      --accent-border: rgba(255, 107, 0, 0.45);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.15);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --text: #f5f7fa;
+      --text-muted: #8b93a7;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-height: 66px;
+      --chrono-height: 112px;
     }
 
-    html, body {
-      background-color: #000000;
-      color: #F8FAFC;
-      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
-      overscroll-behavior-y: none;
-      touch-action: manipulation;
-      min-height: 100vh;
-      min-height: 100dvh;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
     }
 
-    /* Gestion des zones sûres iPhone 17 Pro (Dynamic Island en haut, Home Indicator en bas) */
-    .safe-top {
-      padding-top: max(16px, env(safe-area-inset-top));
-    }
-    .safe-bottom {
-      padding-bottom: max(20px, env(safe-area-inset-bottom));
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Transitions fluides */
-    .btn-press {
-      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.15s ease, border-color 0.15s ease;
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
     }
-    .btn-press:active {
+
+    /* Empêche le zoom automatique sur iOS Safari */
+    input, select {
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
       transform: scale(0.96);
     }
 
-    /* Barre de défilement masquée mais fonctionnelle */
-    .no-scrollbar::-webkit-scrollbar {
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 14px 0 14px;
+    }
+
+    /* Bannière discrète d'installation PWA */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .install-banner.show {
+      display: flex;
+    }
+
+    .install-banner-text {
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .install-banner-text strong {
+      color: var(--blue);
+    }
+
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .banner-btn {
+      background: var(--blue);
+      color: #000000;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .banner-dismiss {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 900;
+      padding: 4px;
+    }
+
+    /* En-tête compact dynamique */
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .header-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 3px;
+    }
+
+    .brand-logo-svg {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: block;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .home-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .home-preview-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .home-preview-svg {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(255, 107, 0, 0.28);
+      display: block;
+    }
+
+    .home-preview-caption {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .home-preview-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .home-preview-desc strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12.5px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pts-badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .ios-btn {
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--blue);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Onglets */
+    .tab-view {
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    .tab-view.active {
+      display: block;
     }
 
-    @keyframes popIn {
-      0% { transform: scale(0.94); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop {
-      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .training-spacer {
+      height: calc(var(--nav-height) + var(--chrono-height) + var(--safe-bottom) + 22px);
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 18px rgba(249, 115, 22, 0.22); }
-      50% { box-shadow: 0 0 28px rgba(249, 115, 22, 0.48); }
+    .profile-spacer {
+      height: calc(var(--nav-height) + var(--safe-bottom) + 24px);
     }
-    .streak-glow {
-      animation: pulseGlow 2.8s infinite ease-in-out;
+
+    /* Cartes */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* Streak */
+    .streak-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .streak-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .streak-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ff6b00, #ea580c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(255, 107, 0, 0.28);
+    }
+
+    .streak-count-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .streak-num {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .streak-unit {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .streak-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .streak-meta strong {
+      color: var(--text);
+    }
+
+    .joker-progress-wrap {
+      margin-top: 10px;
+    }
+
+    .joker-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .joker-progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1b202c;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .joker-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), #7dd3fc);
+      width: 0%;
+      border-radius: 999px;
+    }
+
+    .joker-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .joker-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .use-joker-btn {
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: var(--blue);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .feedback-banner {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .day-cell {
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .day-cell.done {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .day-cell.joker {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .day-cell.today {
+      border-color: #f5f7fa;
+      color: var(--text);
+    }
+
+    .day-num {
+      font-size: 9px;
+      opacity: 0.78;
+    }
+
+    /* Cycle */
+    .cycle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cycle-btn {
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .cycle-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cycle-btn-title {
+      font-size: 12px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .cycle-btn-sub {
+      font-size: 10px;
+      margin-top: 2px;
+      display: block;
+      opacity: 0.88;
+    }
+
+    .match-toggle-btn {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .match-toggle-btn.active {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .match-toggle-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+    }
+
+    .match-toggle-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .switch-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: #2d3342;
+      padding: 2px;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease;
+    }
+
+    .match-toggle-btn.active .switch-track {
+      background: var(--green);
+    }
+
+    .switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translateX(0);
+      transition: transform 0.18s ease;
+    }
+
+    .match-toggle-btn.active .switch-thumb {
+      transform: translateX(20px);
+    }
+
+    /* En-tête de séance & cartes exercices */
+    .session-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .session-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .session-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .duration-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .exercise-card.checked {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--surface));
+    }
+
+    .exercise-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .exercise-check-area {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .check-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #08090c;
+      border: 1.5px solid #383f50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .exercise-card.checked .check-box {
+      background: var(--green);
+      border-color: var(--green);
+      color: #000000;
+    }
+
+    .exercise-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      display: block;
+    }
+
+    .exercise-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .exercise-card.checked .exercise-name {
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    .exercise-prescription {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 3px;
+      display: block;
+    }
+
+    .ex-timer-btn {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Lecteur vidéo YouTube responsive 16:9 */
+    .video-frame {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .video-link-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 9px;
+    }
+
+    .yt-search-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      text-decoration: none;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 4px 9px;
+    }
+
+    /* Badges articulations sollicitées */
+    .joints-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .joints-prefix {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 2px;
+    }
+
+    .joint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #ffab6b;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .joint-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+    }
+
+    .exercise-cue {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff6b00, #f97316);
+      color: #000000;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(255, 107, 0, 0.28);
+    }
+
+    .primary-btn.validated {
+      background: var(--green-soft);
+      border: 1px solid var(--green);
+      color: var(--green);
+      box-shadow: none;
+    }
+
+    /* Chronomètre fixe */
+    .chrono-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(var(--nav-height) + var(--safe-bottom));
+      width: 100%;
+      max-width: 480px;
+      padding: 0 12px 8px 12px;
+      z-index: 30;
+    }
+
+    .chrono-dock.hidden {
+      display: none;
+    }
+
+    .chrono-inner {
+      background: rgba(15, 17, 22, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 -6px 26px rgba(0, 0, 0, 0.72);
+    }
+
+    .chrono-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .chrono-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .chrono-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chrono-time {
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin-right: 4px;
+    }
+
+    .chrono-start {
+      background: var(--accent);
+      color: #000000;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .chrono-start.running {
+      background: var(--blue);
+    }
+
+    .chrono-reset {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: #232732;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 100%;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Navigation basse fixe */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding: 6px 18px calc(8px + var(--safe-bottom)) 18px;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      z-index: 40;
+    }
+
+    .nav-btn {
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-icon {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+
+    /* Profil & Stats */
+    .section-title {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 2px;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .kpi-box {
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+      display: block;
+    }
+
+    .kpi-val.accent {
+      color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: block;
+      text-transform: uppercase;
+    }
+
+    .canvas-frame {
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    canvas.evolution-canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      background: #08090c;
+      border-radius: 10px;
+    }
+
+    .metric-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin: 10px 0;
+    }
+
+    .metric-tab {
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .metric-tab.active {
+      background: var(--accent);
+      color: #000000;
+    }
+
+    .readout-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .readout-detail {
+      color: var(--text);
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .readout-value {
+      color: var(--accent);
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .log-form-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 0.75fr 0.75fr;
+      gap: 7px;
+      margin: 10px 0 8px 0;
+    }
+
+    .text-input, .num-input {
+      width: 100%;
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .text-input:focus, .num-input:focus {
+      border-color: var(--accent);
+    }
+
+    .num-input {
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .match-log-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .match-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .match-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .match-row-name {
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .match-row-stats {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .del-btn {
+      background: var(--red-soft);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--red);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .stepper-label {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-val {
+      width: 48px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      background: transparent;
+      border: none;
+      color: var(--text);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .outline-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .danger-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--red-soft);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Modales (Guide iOS + Confirmation Reset) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #000000;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .step-text span {
+      color: var(--text-muted);
+    }
+
+    .ios-svg-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      vertical-align: middle;
+      margin: 0 2px;
     }
   </style>
 </head>
-<body class="bg-oled text-slate-100 antialiased selection:bg-courtBlue selection:text-white">
-
-  <!-- Conteneur principal centré format mobile -->
-  <div id="app" class="max-w-md mx-auto min-h-dvh flex flex-col relative">
-
-    <!-- =========================================================
-         ÉCRAN PRINCIPAL : TABLEAU DE BORD & NAVIGATION
-    ========================================================== -->
-    <section id="main-screen" class="flex-1 flex flex-col px-5 safe-top">
-      
-      <!-- Top Bar dynamique (Nom, Club, Catégorie, Poste + Accès rapide Guide iPhone) -->
-      <header class="flex items-center justify-between pt-2 pb-4 gap-2">
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="header-club-badge" class="text-[11px] font-bold uppercase tracking-wider text-courtBlue truncate">US Lagny-Montévrain 2 • U18 Régional</span>
-          </div>
-          <h1 id="header-player-name" class="text-lg font-black tracking-tight text-white truncate">Lenny Dacosta Sissoko</h1>
-          <span id="header-position-sub" class="text-[11px] font-semibold text-slate-400 block truncate">Arrière / Demi-centre</span>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <!-- Bouton d'accès rapide au guide d'installation iPhone 17 Pro -->
-          <button onclick="openInstallGuideModal()" id="header-install-btn" title="Ajouter sur l'écran d'accueil"
-            class="h-10 px-3 rounded-2xl bg-surface border border-courtBlue/35 text-courtBlue flex items-center gap-1.5 text-xs font-extrabold btn-press">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
-            </svg>
-            <span id="header-install-label">App iOS</span>
-          </button>
-
-          <!-- Badge Points Saison (B+P) -->
-          <div class="bg-surface border border-white/10 px-3 py-1.5 rounded-2xl text-right">
-            <span class="text-[10px] font-bold uppercase text-slate-400 block leading-none">B + P</span>
-            <span id="header-contrib-badge" class="text-xs font-black text-courtOrange">7 pts</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- =======================================================
-           ONGLET A : ENTRAÎNEMENT QUOTIDIEN
-      ======================================================== -->
-      <div id="tab-view-training" class="flex-1 flex flex-col">
-        <!-- Bannière intelligente d'installation iPhone 17 Pro (masquée automatiquement si déjà en mode standalone) -->
-        <div id="ios-install-banner" class="hidden mb-4 bg-gradient-to-r from-sky-950/90 to-surface border border-courtBlue/35 rounded-3xl p-3.5 flex items-center justify-between gap-3 shadow-lg">
-          <button onclick="openInstallGuideModal()" class="flex items-center gap-3 text-left flex-1 min-w-0 btn-press">
-            <div class="w-10 h-10 rounded-2xl bg-courtBlue/20 border border-courtBlue/30 flex items-center justify-center text-courtBlue shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <span class="text-xs font-extrabold text-white block truncate">Ajouter au menu iPhone 17 Pro</span>
-              <span class="text-[11px] text-sky-300/90 block truncate">Voir le guide plein écran (4 étapes) →</span>
-            </div>
-          </button>
-          <button onclick="dismissInstallBanner()" aria-label="Fermer la suggestion" class="w-8 h-8 rounded-full bg-white/5 text-slate-400 hover:text-white flex items-center justify-center text-xs font-bold shrink-0 btn-press">
-            ✕
-          </button>
-        </div>
-
-        <!-- Carte Streak & Jokers -->
-        <div class="bg-surface border border-white/10 rounded-3xl p-4 mb-4 streak-glow">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-2xl shadow-lg shadow-orange-500/20">
-                🔥
-              </div>
-              <div>
-                <div class="flex items-baseline gap-1.5">
-                  <span id="dash-streak" class="text-3xl font-black text-white">0</span>
-                  <span class="text-xs font-bold uppercase tracking-wider text-courtOrange">jours de suite</span>
-                </div>
-                <p class="text-xs text-slate-400">Record : <strong id="dash-best" class="text-slate-200">0 j</strong> • Prochain joker dans <strong id="dash-next-joker" class="text-courtBlue">7 j</strong></p>
-              </div>
-            </div>
-
-            <!-- Compteur Jokers -->
-            <div class="text-right bg-surfaceHighlight border border-white/10 px-3 py-2 rounded-2xl">
-              <div class="flex items-center justify-end gap-1">
-                <span class="text-sm">🛡️</span>
-                <span id="dash-jokers" class="text-base font-black text-courtBlue">1</span>
-              </div>
-              <span class="text-[10px] font-semibold text-slate-400 block">Joker(s)</span>
-            </div>
-          </div>
-
-          <!-- Calendrier des 7 derniers jours -->
-          <div id="week-strip" class="grid grid-cols-7 gap-1.5 pt-2 border-t border-white/5">
-            <!-- Généré dynamiquement -->
-          </div>
-        </div>
-
-        <!-- Sélecteur de Cycle & Mode Jour de Match -->
-        <div class="bg-surface border border-white/10 rounded-3xl p-4 mb-4">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Programme du jour</span>
-            <span id="workout-duration-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
-              ~28 min • 0 fatigue
-            </span>
-          </div>
-
-          <!-- Onglets Cycle 3 Jours -->
-          <div id="cycle-tabs" class="grid grid-cols-3 gap-2 mb-3">
-            <button onclick="selectCycleDay(0)" id="tab-day-0" class="py-2.5 px-2 rounded-2xl text-xs font-bold border transition-all btn-press">
-              Jour A • Épaules
-            </button>
-            <button onclick="selectCycleDay(1)" id="tab-day-1" class="py-2.5 px-2 rounded-2xl text-xs font-bold border transition-all btn-press">
-              Jour B • Hanches
-            </button>
-            <button onclick="selectCycleDay(2)" id="tab-day-2" class="py-2.5 px-2 rounded-2xl text-xs font-bold border transition-all btn-press">
-              Jour C • Chaîne post.
-            </button>
-          </div>
-
-          <!-- Switch Mode Jour de Match / Récup Active -->
-          <button onclick="toggleMatchDayMode()" id="match-mode-btn" class="w-full flex items-center justify-between p-3 rounded-2xl border border-white/10 bg-surfaceHighlight/60 btn-press">
-            <div class="flex items-center gap-2.5 text-left">
-              <span class="text-lg">🤾‍♂️</span>
-              <div>
-                <span class="text-xs font-extrabold text-white block">Mode Jour de match / Récupération active</span>
-                <span class="text-[11px] text-slate-400">Séance légère (12 min) qui valide le streak</span>
-              </div>
-            </div>
-            <div id="match-toggle-pill" class="w-11 h-6 rounded-full bg-white/15 p-0.5 transition-colors flex items-center shrink-0">
-              <div id="match-toggle-dot" class="w-5 h-5 rounded-full bg-white shadow transition-transform"></div>
-            </div>
-          </button>
-        </div>
-
-        <!-- Titre et objectif de la séance active -->
-        <div class="mb-3 px-1">
-          <h2 id="workout-title" class="text-lg font-extrabold text-white">Jour A : Épaules, Thorax & Gainage Anti-Rotation</h2>
-          <p id="workout-subtitle" class="text-xs text-slate-400 mt-0.5">Protection épaule de tir et stabilité du tronc dans les duels U18.</p>
-        </div>
-
-        <!-- Liste des exercices -->
-        <div id="exercises-list" class="space-y-3 pb-4">
-          <!-- Cartes d'exercices injectées via JS -->
-        </div>
-
-        <!-- Bouton de validation de la séance du jour -->
-        <div class="mt-2 mb-4">
-          <button id="complete-workout-btn" onclick="completeTodayWorkout()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-courtBlue to-sky-400 text-black font-black text-sm tracking-wide shadow-xl shadow-sky-500/25 btn-press flex items-center justify-center gap-2">
-            <span>VALIDER LA SÉANCE DU JOUR</span>
-            <span>🔥</span>
-          </button>
-        </div>
-
-        <!-- Minuteur / Chronomètre d'exercices intégré en bas de l'écran d'entraînement -->
-        <div class="bg-surface border border-white/15 rounded-3xl p-4 mb-32 shadow-2xl">
-          <div class="flex items-center justify-between mb-2.5">
-            <div class="flex items-center gap-2">
-              <span class="text-base">⏱️</span>
-              <div>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-courtBlue block leading-none">Chrono Gainage & Mobilité</span>
-                <span id="dock-timer-label" class="text-[11px] text-slate-400 mt-0.5 block">Prêt • Écran maintenu allumé</span>
-              </div>
-            </div>
-            <span id="dock-timer-display" class="text-3xl font-black tabular-nums tracking-tight text-white">00:45</span>
-          </div>
-
-          <!-- Barre de progression visuelle du minuteur -->
-          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-3">
-            <div id="dock-timer-bar" class="h-full bg-courtBlue transition-all duration-200" style="width: 100%;"></div>
-          </div>
-
-          <!-- Préréglages 30s, 45s, 60s, 90s -->
-          <div class="grid grid-cols-4 gap-2 mb-2.5">
-            <button onclick="setDockTimerPreset(30)" id="preset-btn-30" class="py-2 rounded-xl bg-surfaceHighlight border border-white/10 text-xs font-extrabold text-slate-200 btn-press">30s</button>
-            <button onclick="setDockTimerPreset(45)" id="preset-btn-45" class="py-2 rounded-xl bg-courtBlue/20 border border-courtBlue text-xs font-extrabold text-courtBlue btn-press">45s</button>
-            <button onclick="setDockTimerPreset(60)" id="preset-btn-60" class="py-2 rounded-xl bg-surfaceHighlight border border-white/10 text-xs font-extrabold text-slate-200 btn-press">60s</button>
-            <button onclick="setDockTimerPreset(90)" id="preset-btn-90" class="py-2 rounded-xl bg-surfaceHighlight border border-white/10 text-xs font-extrabold text-slate-200 btn-press">90s</button>
-          </div>
-
-          <!-- Contrôles Démarrer / Pause / Reset -->
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="toggleDockTimer()" id="dock-timer-start-btn" class="col-span-2 py-3 rounded-2xl bg-courtBlue text-black font-black text-xs uppercase tracking-wider btn-press">
-              ▶ Démarrer
-            </button>
-            <button onclick="resetDockTimer()" class="py-3 rounded-2xl bg-surfaceHighlight border border-white/10 text-xs font-extrabold text-slate-300 btn-press">
-              ↺ Reset
-            </button>
-          </div>
-        </div>
+<body>
+  <div class="app-shell">
+    <!-- Bannière discrète si non lancée en mode standalone -->
+    <div class="install-banner" id="install-banner">
+      <div class="install-banner-text">
+        Installe <strong>HB Prep</strong> sur ton écran d'accueil pour un accès plein écran.
       </div>
-
-      <!-- =======================================================
-           ONGLET B : CONFIGURATION PROFIL & STATISTIQUES SAISON
-      ======================================================== -->
-      <div id="tab-view-profile" class="hidden flex-1 flex flex-col space-y-4 pb-32 animate-pop">
-        
-        <!-- Carte Résumé des Moyennes Calculées en Direct -->
-        <div class="bg-surface border border-white/10 rounded-3xl p-4 shadow-xl">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-courtBlue">Rendement Saison • Live</span>
-            <span id="profile-position-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-courtOrange/15 text-courtOrange border border-courtOrange/30">
-              Arrière / Demi-centre
-            </span>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="bg-surfaceHighlight border border-white/5 rounded-2xl p-3 text-center">
-              <span id="stat-avg-goals" class="text-xl font-black text-white block">1.40</span>
-              <span class="text-[10px] font-bold uppercase text-slate-400 mt-0.5 block">Buts / Match</span>
-            </div>
-            <div class="bg-surfaceHighlight border border-white/5 rounded-2xl p-3 text-center">
-              <span id="stat-avg-assists" class="text-xl font-black text-courtBlue block">0.00</span>
-              <span class="text-[10px] font-bold uppercase text-slate-400 mt-0.5 block">Passes / Match</span>
-            </div>
-            <div class="bg-surfaceHighlight border border-white/5 rounded-2xl p-3 text-center">
-              <span id="stat-total-contrib" class="text-xl font-black text-courtOrange block">7</span>
-              <span class="text-[10px] font-bold uppercase text-slate-400 mt-0.5 block">Total Buts+Passes</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Compteurs Rapides de Statistiques (Tactile +1 / -1 et saisie directe) -->
-        <div class="bg-surface border border-white/10 rounded-3xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">Statistiques de Saison</h2>
-            <span class="text-[11px] text-slate-400">Mise à jour après match</span>
-          </div>
-
-          <!-- Ligne Stat : Matchs joués -->
-          <div class="flex items-center justify-between bg-surfaceHighlight/70 border border-white/5 rounded-2xl p-3">
-            <div>
-              <span class="text-xs font-extrabold text-white block">🤾‍♂️ Matchs joués</span>
-              <span class="text-[11px] text-slate-400">Championnat & Coupe</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="adjustStat('matches', -1)" class="w-9 h-9 rounded-xl bg-black border border-white/15 text-white font-black text-base btn-press">−</button>
-              <input id="input-stat-matches" type="number" min="0" inputmode="numeric" onchange="setStatDirect('matches', this.value)"
-                class="w-12 text-center bg-transparent text-base font-black text-white focus:outline-none" />
-              <button onclick="adjustStat('matches', 1)" class="w-9 h-9 rounded-xl bg-courtBlue text-black font-black text-base btn-press">+</button>
-            </div>
-          </div>
-
-          <!-- Ligne Stat : Buts marqués -->
-          <div class="flex items-center justify-between bg-surfaceHighlight/70 border border-white/5 rounded-2xl p-3">
-            <div>
-              <span class="text-xs font-extrabold text-white block">⚽ Buts marqués</span>
-              <span class="text-[11px] text-slate-400">Tirs & Jets de 7m</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="adjustStat('goals', -1)" class="w-9 h-9 rounded-xl bg-black border border-white/15 text-white font-black text-base btn-press">−</button>
-              <input id="input-stat-goals" type="number" min="0" inputmode="numeric" onchange="setStatDirect('goals', this.value)"
-                class="w-12 text-center bg-transparent text-base font-black text-white focus:outline-none" />
-              <button onclick="adjustStat('goals', 1)" class="w-9 h-9 rounded-xl bg-courtOrange text-black font-black text-base btn-press">+</button>
-            </div>
-          </div>
-
-          <!-- Ligne Stat : Passes décisives -->
-          <div class="flex items-center justify-between bg-surfaceHighlight/70 border border-white/5 rounded-2xl p-3">
-            <div>
-              <span class="text-xs font-extrabold text-white block">🎯 Passes décisives</span>
-              <span class="text-[11px] text-slate-400">Dernière passe avant but</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="adjustStat('assists', -1)" class="w-9 h-9 rounded-xl bg-black border border-white/15 text-white font-black text-base btn-press">−</button>
-              <input id="input-stat-assists" type="number" min="0" inputmode="numeric" onchange="setStatDirect('assists', this.value)"
-                class="w-12 text-center bg-transparent text-base font-black text-white focus:outline-none" />
-              <button onclick="adjustStat('assists', 1)" class="w-9 h-9 rounded-xl bg-courtBlue text-black font-black text-base btn-press">+</button>
-            </div>
-          </div>
-
-          <!-- Ligne Stat : Interceptions / Défense -->
-          <div class="flex items-center justify-between bg-surfaceHighlight/70 border border-white/5 rounded-2xl p-3">
-            <div>
-              <span class="text-xs font-extrabold text-white block">🛡️ Interceptions / Contres</span>
-              <span class="text-[11px] text-slate-400">Impact défensif</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="adjustStat('steals', -1)" class="w-9 h-9 rounded-xl bg-black border border-white/15 text-white font-black text-base btn-press">−</button>
-              <input id="input-stat-steals" type="number" min="0" inputmode="numeric" onchange="setStatDirect('steals', this.value)"
-                class="w-12 text-center bg-transparent text-base font-black text-white focus:outline-none" />
-              <button onclick="adjustStat('steals', 1)" class="w-9 h-9 rounded-xl bg-emerald-400 text-black font-black text-base btn-press">+</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Formulaire Identité & Club -->
-        <div class="bg-surface border border-white/10 rounded-3xl p-4 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">Profil & Club Actuel</h2>
-            <span id="profile-save-toast" class="text-[11px] font-bold text-emerald-400 opacity-0 transition-opacity">Enregistré ✓</span>
-          </div>
-
-          <div>
-            <label for="cfg-name" class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Nom du joueur</label>
-            <input id="cfg-name" type="text" placeholder="NOM Prénom"
-              class="w-full bg-black border border-white/15 rounded-2xl px-3.5 py-3 text-base text-white focus:outline-none focus:border-courtBlue" />
-          </div>
-
-          <div>
-            <label for="cfg-club" class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Club actuel</label>
-            <input id="cfg-club" type="text" placeholder="Mon Club"
-              class="w-full bg-black border border-white/15 rounded-2xl px-3.5 py-3 text-base text-white focus:outline-none focus:border-courtBlue" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="cfg-category" class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Catégorie / Niveau</label>
-              <input id="cfg-category" type="text" placeholder="Catégorie - Niv"
-                class="w-full bg-black border border-white/15 rounded-2xl px-3.5 py-3 text-base text-white focus:outline-none focus:border-courtBlue" />
-            </div>
-
-            <div>
-              <label for="cfg-position" class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Poste principal</label>
-              <select id="cfg-position"
-                class="w-full bg-black border border-white/15 rounded-2xl px-3.5 py-3 text-base text-white focus:outline-none focus:border-courtBlue">
-                <option value="Arrière / Demi-centre">Arrière / Demi-centre</option>
-                <option value="Arrière Gauche">Arrière Gauche</option>
-                <option value="Arrière Droit">Arrière Droit</option>
-                <option value="Demi-centre">Demi-centre</option>
-                <option value="Ailier Gauche">Ailier Gauche</option>
-                <option value="Ailier Droit">Ailier Droit</option>
-                <option value="Pivot">Pivot</option>
-                <option value="Gardien">Gardien</option>
-              </select>
-            </div>
-          </div>
-
-          <button onclick="saveProfileConfig()" class="w-full py-3.5 rounded-2xl bg-white text-black font-black text-xs uppercase tracking-wider btn-press">
-            Enregistrer les infos du profil
-          </button>
-        </div>
-
-        <!-- Section Sauvegarde / Export JSON & Réinitialisation -->
-        <div class="bg-surface border border-white/10 rounded-3xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <h3 class="text-xs font-extrabold text-white">Sauvegarde & Transfert iPhone</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">Exporte ou restaure ton streak, ton profil et tes stats.</p>
-            </div>
-            <button onclick="openBackupModal()" class="px-4 py-2.5 rounded-2xl bg-surfaceHighlight border border-white/15 text-xs font-extrabold text-courtBlue btn-press shrink-0">
-              Exporter / Importer
-            </button>
-          </div>
-
-          <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-3">
-            <div>
-              <span class="text-xs font-bold text-slate-300 block">Réinitialiser les données</span>
-              <span class="text-[11px] text-slate-500">Remet à zéro le compteur et les paramètres</span>
-            </div>
-            <button onclick="openResetConfirmModal()" class="px-3.5 py-2 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs font-extrabold text-rose-400 btn-press shrink-0">
-              Réinitialiser
-            </button>
-          </div>
-        </div>
-
-        <!-- Section Guide d'Installation Écran d'Accueil iPhone 17 Pro -->
-        <div class="bg-surface border border-white/10 rounded-3xl p-4 flex items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-xs font-extrabold text-white">App sur l'écran d'accueil</h3>
-              <span id="pwa-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-courtOrange/15 text-courtOrange border border-courtOrange/30">
-                Mode Safari
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Lance l'app en plein écran comme une app native.</p>
-          </div>
-          <button onclick="openInstallGuideModal()" class="px-4 py-2.5 rounded-2xl bg-courtBlue/15 border border-courtBlue/35 text-xs font-extrabold text-courtBlue btn-press shrink-0">
-            📲 Guide iOS
-          </button>
-        </div>
+      <div class="install-banner-actions">
+        <button type="button" class="banner-btn" onclick="openIosModal()">Guide</button>
+        <button type="button" class="banner-dismiss" onclick="dismissInstallBanner()" aria-label="Fermer">✕</button>
       </div>
+    </div>
 
-      <!-- =======================================================
-           BARRE DE NAVIGATION INFÉRIEURE (STYLE iOS SAFE-AREA)
-      ======================================================== -->
-      <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-surface/95 backdrop-blur-xl border-t border-white/10 px-6 pt-2 safe-bottom z-30">
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="switchMainTab('training')" id="nav-btn-training"
-            class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-courtBlue transition-colors btn-press">
-            <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            <span class="text-[11px] font-extrabold tracking-wide">Entraînement</span>
-          </button>
-
-          <button onclick="switchMainTab('profile')" id="nav-btn-profile"
-            class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 transition-colors btn-press">
-            <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            <span class="text-[11px] font-extrabold tracking-wide">Profil & Stats</span>
-          </button>
-        </div>
-      </nav>
-    </section>
-
-    <!-- =========================================================
-         MODALE CHRONOMÈTRE SÉRIE PAR EXERCICE
-    ========================================================== -->
-    <div id="timer-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between px-6 safe-top safe-bottom animate-pop">
-      <div class="flex items-center justify-between pt-3">
-        <div>
-          <span id="timer-badge" class="text-[11px] font-bold uppercase tracking-widest text-courtBlue">Exercice en cours</span>
-          <h3 id="timer-ex-name" class="text-lg font-extrabold text-white mt-0.5">Planche Commando</h3>
-        </div>
-        <button onclick="closeTimerModal()" class="w-10 h-10 rounded-full bg-surface border border-white/15 flex items-center justify-center text-slate-300 font-bold btn-press">
-          ✕
-        </button>
-      </div>
-
-      <div class="flex flex-col items-center justify-center my-auto">
-        <div class="relative w-64 h-64 flex items-center justify-center">
-          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="#1A1D26" stroke-width="8" />
-            <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#0EA5E9" stroke-width="8"
-              stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="0"
-              class="transition-all duration-200" />
+    <!-- En-tête compact dynamique -->
+    <header class="header-card">
+      <div class="header-left">
+        <div class="brand-row">
+          <svg class="brand-logo-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="Logo HB Prep">
+            <defs>
+              <radialGradient id="hdrGlow" cx="50%" cy="34%" r="55%">
+                <stop offset="0%" stop-color="#ff6b00" stop-opacity="0.42" />
+                <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="hdrBall" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff8c33" />
+                <stop offset="100%" stop-color="#ea580c" />
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="112" fill="#0b0b0d" />
+            <rect width="512" height="512" rx="112" fill="url(#hdrGlow)" />
+            <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#ff6b00" stroke-opacity="0.35" stroke-width="10" />
+            <path d="M126 178 A134 134 0 0 1 384 178" fill="none" stroke="#ff6b00" stroke-width="24" stroke-linecap="round" />
+            <circle cx="384" cy="178" r="16" fill="#ffffff" />
+            <circle cx="256" cy="186" r="68" fill="url(#hdrBall)" />
+            <path d="M222 132 Q248 186 222 240 M290 132 Q264 186 290 240" fill="none" stroke="#0b0b0d" stroke-opacity="0.85" stroke-width="12" stroke-linecap="round" />
+            <text x="256" y="408" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="146" font-weight="900" fill="#ffffff">HB</text>
+            <rect x="192" y="434" width="128" height="12" rx="6" fill="#ff6b00" />
           </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span id="timer-phase" class="text-xs font-extrabold uppercase tracking-widest text-courtOrange mb-1">EFFORT</span>
-            <span id="timer-display" class="text-6xl font-black tabular-nums tracking-tight text-white">00:30</span>
-            <span id="timer-set-info" class="text-xs font-semibold text-slate-400 mt-2">Série 1 / 3</span>
-          </div>
+          <h1 class="brand-title">HB PREP</h1>
         </div>
-
-        <p id="timer-cue" class="text-center text-xs text-slate-300 max-w-xs mt-5 bg-surface border border-white/10 p-3.5 rounded-2xl leading-relaxed">
-          Garde le bassin parallèle au sol, expire lentement sans cambrer le bas du dos.
-        </p>
+        <p class="header-sub" id="header-subtitle">Mon Club • U18 / Seniors • Arrière / Ailier / Demi-centre</p>
       </div>
-
-      <div class="space-y-3 pb-2">
-        <div class="grid grid-cols-3 gap-3">
-          <button onclick="resetCurrentInterval()" class="py-4 rounded-2xl bg-surface border border-white/10 text-xs font-bold text-slate-300 btn-press">
-            ↺ Recommencer
-          </button>
-          <button id="timer-play-btn" onclick="toggleTimerPlay()" class="py-4 rounded-2xl bg-courtBlue text-black text-sm font-black btn-press shadow-lg shadow-sky-500/20">
-            PAUSE
-          </button>
-          <button onclick="skipTimerPhase()" class="py-4 rounded-2xl bg-surface border border-white/10 text-xs font-bold text-slate-300 btn-press">
-            Passer ⏭
-          </button>
-        </div>
-        <p class="text-center text-[11px] text-slate-500">☀️ Écran maintenu allumé automatiquement pendant l'exercice</p>
+      <div class="header-right">
+        <div class="pts-badge" id="header-pts-badge">0 pt (B+P)</div>
+        <button class="ios-btn" type="button" onclick="openIosModal()">📲 App iOS</button>
       </div>
-    </div>
+    </header>
 
-    <!-- =========================================================
-         MODALE SAUVEGARDE / EXPORT JSON (POUR GITHUB PAGES)
-    ========================================================== -->
-    <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 safe-bottom animate-pop">
-      <div class="bg-surface border border-white/15 rounded-3xl w-full max-w-md p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-extrabold text-white">Sauvegarde de la progression</h3>
-          <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 text-xs font-bold">✕</button>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Tes données sont enregistrées sur ton iPhone. Copie ce code de sauvegarde (ex. dans l'app Notes) pour ne jamais perdre ton streak ni tes stats.
-        </p>
-
-        <div>
-          <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Ton code de sauvegarde actuel</label>
-          <textarea id="backup-code-area" rows="3" class="w-full bg-black border border-white/15 rounded-2xl p-3 text-xs font-mono text-emerald-400 focus:outline-none focus:border-courtBlue"></textarea>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="copyBackupCode()" id="copy-backup-btn" class="py-3 rounded-2xl bg-courtBlue text-black font-extrabold text-xs btn-press">
-            📋 Copier le code
-          </button>
-          <button onclick="importBackupCode()" class="py-3 rounded-2xl bg-surfaceHighlight border border-white/15 text-white font-bold text-xs btn-press">
-            📥 Restaurer ce code
-          </button>
-        </div>
-        <p id="backup-status" class="text-center text-xs font-semibold text-emerald-400 hidden"></p>
-      </div>
-    </div>
-
-    <!-- =========================================================
-         MODALE CONFIRMATION RÉINITIALISATION (SANS confirm())
-    ========================================================== -->
-    <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-5 animate-pop">
-      <div class="bg-surface border border-white/15 rounded-3xl w-full max-w-sm p-5 space-y-4 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-xl mx-auto">
-          ⚠️
-        </div>
-        <div>
-          <h3 class="text-base font-extrabold text-white">Tout réinitialiser ?</h3>
-          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-            Ton streak, tes jokers et tes statistiques reviendront aux valeurs initiales. Pense à exporter ton code avant si besoin.
-          </p>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button onclick="closeResetConfirmModal()" class="py-3 rounded-2xl bg-surfaceHighlight border border-white/10 text-xs font-bold text-slate-300 btn-press">
-            Annuler
-          </button>
-          <button onclick="confirmFullReset()" class="py-3 rounded-2xl bg-rose-500 text-white text-xs font-black btn-press">
-            Confirmer
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- =========================================================
-         MODALE CÉLÉBRATION SÉANCE VALIDÉE
-    ========================================================== -->
-    <div id="celebration-modal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center px-6 text-center safe-top safe-bottom animate-pop">
-      <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-4xl shadow-2xl shadow-orange-500/30 mb-5">
-        🔥
-      </div>
-      <span class="text-xs font-extrabold uppercase tracking-widest text-courtOrange">Séance enregistrée</span>
-      <h2 id="cel-title" class="text-3xl font-black text-white mt-1 mb-2">Streak : 1 jour !</h2>
-      <p id="cel-message" class="text-sm text-slate-300 max-w-xs leading-relaxed mb-8">
-        Zéro fatigue accumulée, mobilité et gainage validés. Continue comme ça pour le niveau Régional U18 !
-      </p>
-      <button onclick="closeCelebrationModal()" class="w-full max-w-xs py-4 rounded-2xl bg-white text-black font-black text-sm btn-press">
-        Terminer
-      </button>
-    </div>
-
-    <!-- =========================================================
-         MODALE GUIDE INSTALLATION ÉCRAN D'ACCUEIL (IPHONE 17 PRO)
-    ========================================================== -->
-    <div id="install-guide-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between px-5 safe-top safe-bottom animate-pop overflow-y-auto no-scrollbar">
-      <div class="pt-3">
-        <!-- En-tête Modale -->
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-courtBlue to-blue-700 flex items-center justify-center font-black text-white text-sm shadow-lg shadow-sky-500/25 relative">
-              HB
-              <span class="w-2.5 h-2.5 rounded-full bg-courtOrange absolute -top-0.5 -right-0.5 border-2 border-black"></span>
-            </div>
+    <!-- ONGLET 1 : ENTRAÎNEMENT -->
+    <main id="tab-training" class="tab-view active">
+      <!-- Carte Streak -->
+      <section class="card">
+        <div class="streak-top">
+          <div class="streak-info">
+            <div class="streak-icon">🔥</div>
             <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-widest text-courtBlue block">Optimisé iOS • Dynamic Island</span>
-              <h3 class="text-base font-black text-white">Ajouter sur l'écran d'accueil</h3>
+              <div class="streak-count-row">
+                <span class="streak-num" id="streak-num">0</span>
+                <span class="streak-unit" id="streak-unit">jour de suite</span>
+              </div>
+              <p class="streak-meta">
+                Record : <strong id="best-streak">0 j</strong> • Prochain joker dans <strong id="next-joker">7 j</strong>
+              </p>
             </div>
           </div>
-          <button onclick="closeInstallGuideModal()" class="w-9 h-9 rounded-full bg-surface border border-white/15 flex items-center justify-center text-slate-300 font-bold btn-press">
-            ✕
+          <div class="joker-col">
+            <div class="joker-pill">
+              <span>🛡️</span>
+              <span id="jokers-count">1</span>
+              <span id="jokers-label">Joker</span>
+            </div>
+            <button type="button" class="use-joker-btn" id="use-joker-btn" onclick="useManualJoker()">Utiliser 1 joker</button>
+          </div>
+        </div>
+
+        <div class="joker-progress-wrap">
+          <div class="joker-progress-label">
+            <span>Progression vers le prochain joker (+1 tous les 7 jours)</span>
+            <span id="joker-progress-text">0 / 7</span>
+          </div>
+          <div class="joker-progress-track">
+            <div class="joker-progress-fill" id="joker-progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="joker-feedback" class="feedback-banner"></div>
+        <div id="week-strip" class="week-strip"></div>
+      </section>
+
+      <!-- Sélecteur de cycle -->
+      <section class="card">
+        <div class="cycle-grid">
+          <button type="button" class="cycle-btn active" id="cycle-btn-0" onclick="selectCycleDay(0)">
+            <span class="cycle-btn-title">Jour A</span>
+            <span class="cycle-btn-sub">Épaules / Tronc</span>
+          </button>
+          <button type="button" class="cycle-btn" id="cycle-btn-1" onclick="selectCycleDay(1)">
+            <span class="cycle-btn-title">Jour B</span>
+            <span class="cycle-btn-sub">Hanches / Chevilles</span>
+          </button>
+          <button type="button" class="cycle-btn" id="cycle-btn-2" onclick="selectCycleDay(2)">
+            <span class="cycle-btn-title">Jour C</span>
+            <span class="cycle-btn-sub">Chaîne postérieure</span>
           </button>
         </div>
 
-        <!-- Indicateur de statut actuel -->
-        <div id="install-modal-status-box" class="mb-4 p-3 rounded-2xl bg-surfaceHighlight border border-white/10 flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-300">État actuel sur cet appareil :</span>
-          <span id="install-modal-status-pill" class="text-xs font-extrabold text-courtOrange">Mode Safari</span>
-        </div>
-
-        <!-- Liste visuelle des 4 étapes Safari iPhone 17 Pro -->
-        <div class="space-y-3">
-          <!-- Étape 1 -->
-          <div class="bg-surface border border-white/10 rounded-3xl p-4 flex items-start gap-3.5">
-            <div class="w-8 h-8 rounded-xl bg-courtBlue/20 border border-courtBlue/30 text-courtBlue font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
-              1
-            </div>
-            <div class="flex-1">
-              <h4 class="text-sm font-extrabold text-white">Ouvre le lien dans Safari</h4>
-              <p class="text-xs text-slate-400 leading-relaxed mt-1">
-                Assure-toi d'être dans <strong class="text-slate-200">Safari</strong> (si tu as ouvert le lien depuis WhatsApp, Instagram ou Snapchat, appuie sur la boussole Safari en bas à droite).
-              </p>
-            </div>
+        <button type="button" class="match-toggle-btn" id="match-mode-btn" onclick="toggleMatchMode()">
+          <div>
+            <span class="match-toggle-title">Mode Jour de match / Récupération active (12 min)</span>
+            <span class="match-toggle-sub">Respiration, mobilité douce et étirements dynamiques légers.</span>
           </div>
-
-          <!-- Étape 2 -->
-          <div class="bg-surface border border-white/10 rounded-3xl p-4 flex items-start gap-3.5">
-            <div class="w-8 h-8 rounded-xl bg-courtBlue/20 border border-courtBlue/30 text-courtBlue font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
-              2
-            </div>
-            <div class="flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-sm font-extrabold text-white">Appuie sur « Partager »</h4>
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-500/40 text-courtBlue shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
-                  </svg>
-                </span>
-              </div>
-              <p class="text-xs text-slate-400 leading-relaxed mt-1">
-                Tout en bas de l'écran Safari (au centre de la barre), touche l'icône carrée avec une flèche vers le haut.
-              </p>
-            </div>
+          <div class="switch-track">
+            <div class="switch-thumb"></div>
           </div>
-
-          <!-- Étape 3 -->
-          <div class="bg-surface border border-white/10 rounded-3xl p-4 flex items-start gap-3.5">
-            <div class="w-8 h-8 rounded-xl bg-courtBlue/20 border border-courtBlue/30 text-courtBlue font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
-              3
-            </div>
-            <div class="flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-sm font-extrabold text-white">Choisis « Sur l'écran d'accueil »</h4>
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/10 border border-white/20 text-white shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="18" height="18" rx="4" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8" />
-                  </svg>
-                </span>
-              </div>
-              <p class="text-xs text-slate-400 leading-relaxed mt-1">
-                Fais glisser le menu vers le haut et appuie sur <strong class="text-slate-200">Sur l'écran d'accueil</strong>.
-              </p>
-            </div>
-          </div>
-
-          <!-- Étape 4 -->
-          <div class="bg-surface border border-white/10 rounded-3xl p-4 flex items-start gap-3.5">
-            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
-              4
-            </div>
-            <div class="flex-1">
-              <h4 class="text-sm font-extrabold text-white">Valide avec « Ajouter »</h4>
-              <p class="text-xs text-slate-400 leading-relaxed mt-1">
-                Appuie sur <strong class="text-courtBlue">Ajouter</strong> en haut à droite. L'icône <strong class="text-white">Lenny HB</strong> apparaît sur ton écran d'accueil iPhone 17 Pro et s'ouvrira sans barre Safari !
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bouton fermeture en bas -->
-      <div class="pt-5 pb-2">
-        <button onclick="closeInstallGuideModal()" class="w-full py-4 rounded-2xl bg-white text-black font-black text-sm tracking-wide btn-press">
-          C'est compris !
         </button>
-      </div>
-    </div>
+      </section>
 
+      <!-- En-tête de séance -->
+      <section class="card">
+        <div class="session-header">
+          <div>
+            <h2 class="session-title" id="session-title">Jour A — Épaules & Anti-rotation</h2>
+            <p class="session-sub" id="session-subtitle">Protège l’épaule de tir et stabilise le tronc sans fatigue.</p>
+          </div>
+          <span class="duration-pill" id="session-duration">~24 min</span>
+        </div>
+      </section>
+
+      <!-- Liste des exercices avec lecteurs vidéo YouTube intégrés -->
+      <div id="exercises-list"></div>
+
+      <!-- Bouton principal de validation -->
+      <button type="button" class="primary-btn" id="validate-btn" onclick="completeTodayWorkout()">
+        VALIDER LA SÉANCE DU JOUR
+      </button>
+
+      <div class="training-spacer"></div>
+    </main>
+
+    <!-- ONGLET 2 : PROFIL & STATS -->
+    <main id="tab-profile" class="tab-view">
+      <!-- Moyennes clés -->
+      <section class="card">
+        <h2 class="section-title">Statistiques & Moyennes</h2>
+        <p class="section-sub">Calcul automatique en direct selon tes matchs et compteurs.</p>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-val" id="kpi-avg-goals">0.00</span>
+            <span class="kpi-label">Buts / match</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-val" id="kpi-avg-assists">0.00</span>
+            <span class="kpi-label">Passes / match</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-val accent" id="kpi-total-pts">0</span>
+            <span class="kpi-label">Total B+P</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Courbe d'évolution haute résolution -->
+      <section class="card">
+        <div class="session-header" style="margin-bottom: 4px;">
+          <div>
+            <h2 class="section-title">Courbe d'évolution</h2>
+            <p class="section-sub" id="evo-subtitle">Buts cumulés par match</p>
+          </div>
+          <span class="duration-pill" id="evo-badge">0 but</span>
+        </div>
+
+        <div class="metric-tabs">
+          <button type="button" class="metric-tab active" id="evo-tab-goals" onclick="setEvolutionMetric('goals')">Buts cumulés / Matchs</button>
+          <button type="button" class="metric-tab" id="evo-tab-points" onclick="setEvolutionMetric('points')">Points (B+P) / Matchs</button>
+          <button type="button" class="metric-tab" id="evo-tab-prep" onclick="setEvolutionMetric('prep')">Régularité prépa (7j)</button>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="evolution-canvas" class="evolution-canvas" width="400" height="220"></canvas>
+          <div class="readout-bar">
+            <span class="readout-detail" id="evo-readout-detail">Touche un point pour voir le détail</span>
+            <span class="readout-value" id="evo-readout-value">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Journal rapide des matchs -->
+      <section class="card">
+        <div class="session-header" style="margin-bottom: 2px;">
+          <h2 class="section-title">Journal rapide des matchs</h2>
+          <span class="section-sub" id="match-log-count">0 match enregistré</span>
+        </div>
+        <div class="log-form-grid">
+          <input id="log-opponent" class="text-input" type="text" placeholder="Adversaire" />
+          <input id="log-goals" class="num-input" type="number" min="0" inputmode="numeric" placeholder="Buts" />
+          <input id="log-assists" class="num-input" type="number" min="0" inputmode="numeric" placeholder="Passes" />
+        </div>
+        <button type="button" class="secondary-btn" onclick="addMatchLog()">+ Ajouter ce match</button>
+        <div id="match-log-list" class="match-log-list"></div>
+      </section>
+
+      <!-- Compteurs tactiles -->
+      <section class="card">
+        <h2 class="section-title" style="margin-bottom: 10px;">Compteurs saison</h2>
+
+        <div class="stepper-row">
+          <span class="stepper-label">Matchs joués</span>
+          <div class="stepper-controls">
+            <button type="button" class="step-btn" onclick="adjustStat('matches', -1)">−</button>
+            <input class="step-val" id="stat-matches" type="number" min="0" inputmode="numeric" onchange="setStatDirect('matches', this.value)" />
+            <button type="button" class="step-btn" onclick="adjustStat('matches', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="stepper-row">
+          <span class="stepper-label">Buts marqués</span>
+          <div class="stepper-controls">
+            <button type="button" class="step-btn" onclick="adjustStat('goals', -1)">−</button>
+            <input class="step-val" id="stat-goals" type="number" min="0" inputmode="numeric" onchange="setStatDirect('goals', this.value)" />
+            <button type="button" class="step-btn" onclick="adjustStat('goals', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="stepper-row">
+          <span class="stepper-label">Passes décisives</span>
+          <div class="stepper-controls">
+            <button type="button" class="step-btn" onclick="adjustStat('assists', -1)">−</button>
+            <input class="step-val" id="stat-assists" type="number" min="0" inputmode="numeric" onchange="setStatDirect('assists', this.value)" />
+            <button type="button" class="step-btn" onclick="adjustStat('assists', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="stepper-row" style="margin-bottom: 0;">
+          <span class="stepper-label">Interceptions / Contres</span>
+          <div class="stepper-controls">
+            <button type="button" class="step-btn" onclick="adjustStat('steals', -1)">−</button>
+            <input class="step-val" id="stat-steals" type="number" min="0" inputmode="numeric" onchange="setStatDirect('steals', this.value)" />
+            <button type="button" class="step-btn" onclick="adjustStat('steals', 1)">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Configuration du profil -->
+      <section class="card">
+        <h2 class="section-title" style="margin-bottom: 10px;">Configuration du profil</h2>
+        <div class="field-group">
+          <label class="field-label" for="cfg-name">Prénom / Pseudo</label>
+          <input id="cfg-name" class="text-input" type="text" placeholder="Joueur" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfg-club">Club actuel</label>
+          <input id="cfg-club" class="text-input" type="text" placeholder="Mon Club" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfg-category">Catégorie / Niveau</label>
+          <input id="cfg-category" class="text-input" type="text" placeholder="U18 / Seniors" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfg-position">Poste principal</label>
+          <input id="cfg-position" class="text-input" type="text" placeholder="Arrière / Ailier / Demi-centre" />
+        </div>
+        <button type="button" class="secondary-btn" onclick="saveProfileConfig()">Enregistrer le profil</button>
+      </section>
+
+      <!-- Sauvegarde & Guide iOS -->
+      <section class="card">
+        <h2 class="section-title">Sauvegarde & Installation</h2>
+        <p class="section-sub">Exporte ou restaure toutes tes données en local (JSON).</p>
+        <div class="btn-row">
+          <button type="button" class="outline-btn" onclick="exportData()">Exporter JSON</button>
+          <button type="button" class="outline-btn" onclick="triggerImport()">Importer JSON</button>
+        </div>
+        <input id="import-file-input" type="file" accept=".json,application/json" style="display:none;" onchange="importData(event)" />
+        <button type="button" class="secondary-btn" style="margin-top: 8px;" onclick="openIosModal()">📲 Ouvrir le guide d'installation iPhone</button>
+        <button type="button" class="danger-btn" onclick="openResetModal()">Réinitialiser toutes les données</button>
+      </section>
+
+      <div class="profile-spacer"></div>
+    </main>
   </div>
 
-  <!-- =========================================================
-       LOGIQUE JAVASCRIPT (STREAK, PROGRAMME HB U18, CHRONOS, PROFIL)
-  ========================================================== -->
+  <!-- Barre chronomètre fixe -->
+  <div class="chrono-dock" id="chrono-dock">
+    <div class="chrono-inner">
+      <div class="chrono-top">
+        <span class="chrono-label" id="chrono-label">Chrono • Prêt (45s)</span>
+        <div class="chrono-actions">
+          <span class="chrono-time" id="chrono-time">00:45</span>
+          <button type="button" class="chrono-start" id="chrono-start-btn" onclick="toggleChrono()">Démarrer</button>
+          <button type="button" class="chrono-reset" onclick="resetChrono()" aria-label="Réinitialiser">↺</button>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="chrono-progress"></div>
+      </div>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" id="preset-30" onclick="setChronoPreset(30)">30s</button>
+        <button type="button" class="preset-btn active" id="preset-45" onclick="setChronoPreset(45)">45s</button>
+        <button type="button" class="preset-btn" id="preset-60" onclick="setChronoPreset(60)">60s</button>
+        <button type="button" class="preset-btn" id="preset-90" onclick="setChronoPreset(90)">90s</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de navigation basse fixe -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-training" onclick="switchTab('training')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+      </svg>
+      <span>Entraînement</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>Profil & Stats</span>
+    </button>
+  </nav>
+
+  <!-- Modale Guide d'installation Safari iOS -->
+  <div class="modal-backdrop" id="ios-modal" onclick="if (event.target === this) closeIosModal();">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="section-title">Installer HB Prep sur iPhone</h3>
+          <p class="section-sub">Mode plein écran via Safari iOS</p>
+        </div>
+        <button type="button" class="modal-close" onclick="closeIosModal()">✕</button>
+      </div>
+      <div class="home-preview-box">
+        <div class="home-preview-icon-wrap">
+          <svg class="home-preview-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="Aperçu icône HB Prep">
+            <defs>
+              <radialGradient id="mdlGlow" cx="50%" cy="34%" r="55%">
+                <stop offset="0%" stop-color="#ff6b00" stop-opacity="0.42" />
+                <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="mdlBall" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff8c33" />
+                <stop offset="100%" stop-color="#ea580c" />
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="112" fill="#0b0b0d" />
+            <rect width="512" height="512" rx="112" fill="url(#mdlGlow)" />
+            <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#ff6b00" stroke-opacity="0.35" stroke-width="10" />
+            <path d="M126 178 A134 134 0 0 1 384 178" fill="none" stroke="#ff6b00" stroke-width="24" stroke-linecap="round" />
+            <circle cx="384" cy="178" r="16" fill="#ffffff" />
+            <circle cx="256" cy="186" r="68" fill="url(#mdlBall)" />
+            <path d="M222 132 Q248 186 222 240 M290 132 Q264 186 290 240" fill="none" stroke="#0b0b0d" stroke-opacity="0.85" stroke-width="12" stroke-linecap="round" />
+            <text x="256" y="408" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="146" font-weight="900" fill="#ffffff">HB</text>
+            <rect x="192" y="434" width="128" height="12" rx="6" fill="#ff6b00" />
+          </svg>
+          <span class="home-preview-caption">HB Prep</span>
+        </div>
+        <div class="home-preview-desc">
+          <strong>Aperçu de ton icône</strong>
+          Voici l'icône qui s'affichera sur ton écran d'accueil iPhone ou Android après l'ajout.
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          Sélectionne <strong>Sur l'écran d'accueil</strong>
+          <span class="ios-svg-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff6b00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/>
+            </svg>
+          </span>
+          <span>dans la liste d'actions.</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-text">Appuie sur <strong>Ajouter</strong> : <span>l'icône <strong>HB Prep</strong> sera ajoutée à ton écran d'accueil.</span></div>
+      </div>
+      <button type="button" class="primary-btn" style="margin-top: 8px; padding: 12px;" onclick="closeIosModal()">C'est compris</button>
+    </div>
+  </div>
+
+  <!-- Modale de confirmation de réinitialisation (sans confirm() natif) -->
+  <div class="modal-backdrop" id="reset-modal" onclick="if (event.target === this) closeResetModal();">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="section-title">Réinitialiser les données ?</h3>
+          <p class="section-sub">Streak, jokers, matchs, stats et profil seront effacés.</p>
+        </div>
+        <button type="button" class="modal-close" onclick="closeResetModal()">✕</button>
+      </div>
+      <div class="btn-row" style="margin-top: 14px;">
+        <button type="button" class="outline-btn" onclick="closeResetModal()">Annuler</button>
+        <button type="button" class="danger-btn" style="margin-top: 0;" onclick="confirmResetAllData()">Oui, tout effacer</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    /*************************************************************************
-     * 1. GESTION DES DATES & DU STOCKAGE LOCAL (LOCALSTORAGE)
-     *************************************************************************/
-    const STORAGE_KEY = 'lenny_hb_u18_state_v2';
+    (function () {
+      'use strict';
 
-    function getTodayISO() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset();
-      const local = new Date(now.getTime() - offset * 60 * 1000);
-      return local.toISOString().split('T')[0];
-    }
+      const STORAGE_KEY = 'hb_prep_universal_v1';
+      const BANNER_DISMISSED_KEY = 'hb_prep_ios_banner_dismissed';
 
-    function getDateOffsetISO(daysDelta) {
-      const now = new Date();
-      now.setDate(now.getDate() + daysDelta);
-      const offset = now.getTimezoneOffset();
-      const local = new Date(now.getTime() - offset * 60 * 1000);
-      return local.toISOString().split('T')[0];
-    }
+      function getTodayISO() {
+        const now = new Date();
+        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+        return local.toISOString().split('T')[0];
+      }
 
-    function getDefaultState() {
-      return {
-        streak: 0,
-        bestStreak: 0,
-        jokers: 1, // 1 joker offert au démarrage, puis +1 tous les 7 jours validés
-        lastCompletedDate: null,
-        activeDate: getTodayISO(),
-        cycleDay: 0, // 0 = Jour A, 1 = Jour B, 2 = Jour C
-        matchDayMode: false,
-        installBannerDismissed: false,
-        history: {}, // { 'YYYY-MM-DD': 'done' | 'joker' }
-        completedExercisesToday: [],
-        profile: {
-          name: 'NOM Prénom',
-          club: 'Club',
-          category: 'Ex : Senior R2',
-          position: 'Poste'
-        },
-        stats: {
-          matches: 5,
-          goals: 7,
-          assists: 0,
-          steals: 0
-        }
-      };
-    }
+      function getOffsetISO(daysDelta) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysDelta);
+        const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+        return local.toISOString().split('T')[0];
+      }
 
-    let appState = getDefaultState();
-    let activeMainTab = 'training'; // 'training' | 'profile'
+      function formatShortDate(iso) {
+        if (!iso || typeof iso !== 'string') return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}`;
+      }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('lenny_hb_u18_state_v1');
-        if (raw) {
+      function plural(count, singular, pluralWord) {
+        return count > 1 ? pluralWord : singular;
+      }
+
+      function getDefaultState() {
+        return {
+          streak: 0,
+          bestStreak: 0,
+          jokers: 1,
+          lastCompletedDate: null,
+          cycleDay: 0,
+          matchMode: false,
+          history: {},
+          completedExercises: [],
+          evolutionMetric: 'goals',
+          profile: {
+            name: 'Joueur',
+            club: 'Mon Club',
+            category: 'U18 / Seniors',
+            position: 'Arrière / Ailier / Demi-centre'
+          },
+          stats: {
+            matches: 0,
+            goals: 0,
+            assists: 0,
+            steals: 0
+          },
+          matchLogs: []
+        };
+      }
+
+      let state = getDefaultState();
+      let activeTab = 'training';
+      let selectedEvoIndex = null;
+      let wakeLock = null;
+      let audioCtx = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            const def = getDefaultState();
-            appState = {
-              ...def,
-              ...parsed,
-              streak: Math.max(0, Number(parsed.streak) || 0),
-              bestStreak: Math.max(0, Number(parsed.bestStreak) || 0),
-              jokers: Math.max(0, Number(parsed.jokers) || 0),
-              cycleDay: [0, 1, 2].includes(Number(parsed.cycleDay)) ? Number(parsed.cycleDay) : 0,
-              history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
-              completedExercisesToday: Array.isArray(parsed.completedExercisesToday) ? parsed.completedExercisesToday : [],
-              profile: { ...def.profile, ...(parsed.profile || {}) },
-              stats: { ...def.stats, ...(parsed.stats || {}) }
-            };
+          if (!parsed || typeof parsed !== 'object') return;
+          const def = getDefaultState();
+          state = {
+            ...def,
+            ...parsed,
+            streak: Math.max(0, Number(parsed.streak) || 0),
+            bestStreak: Math.max(0, Number(parsed.bestStreak) || 0),
+            jokers: Math.max(0, Number(parsed.jokers) || 0),
+            cycleDay: [0, 1, 2].includes(Number(parsed.cycleDay)) ? Number(parsed.cycleDay) : 0,
+            matchMode: Boolean(parsed.matchMode),
+            history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
+            completedExercises: Array.isArray(parsed.completedExercises) ? parsed.completedExercises : [],
+            evolutionMetric: ['goals', 'points', 'prep'].includes(parsed.evolutionMetric) ? parsed.evolutionMetric : 'goals',
+            profile: { ...def.profile, ...(parsed.profile || {}) },
+            stats: {
+              matches: Math.max(0, Number(parsed.stats && parsed.stats.matches) || 0),
+              goals: Math.max(0, Number(parsed.stats && parsed.stats.goals) || 0),
+              assists: Math.max(0, Number(parsed.stats && parsed.stats.assists) || 0),
+              steals: Math.max(0, Number(parsed.stats && parsed.stats.steals) || 0)
+            },
+            matchLogs: Array.isArray(parsed.matchLogs) ? parsed.matchLogs : []
+          };
+        } catch (_) {
+          state = getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      /* Web Audio API & Wake Lock */
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playBeep(freq, duration) {
+        try {
+          ensureAudio();
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      function playEndChord() {
+        playBeep(523.25, 0.16);
+        setTimeout(() => playBeep(659.25, 0.16), 130);
+        setTimeout(() => playBeep(783.99, 0.25), 260);
+      }
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
           }
-        }
-      } catch (e) {
-        console.warn('Réinitialisation préventive du stockage:', e);
-        appState = getDefaultState();
-      }
-      evaluateStreakContinuity();
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.error('Erreur sauvegarde:', e);
-      }
-    }
-
-    // Vérifie la continuité du streak et applique automatiquement un Joker si 1 jour a été manqué
-    function evaluateStreakContinuity() {
-      const today = getTodayISO();
-      const yesterday = getDateOffsetISO(-1);
-
-      // Réinitialiser les cases cochées si on est un nouveau jour
-      if (appState.activeDate !== today) {
-        appState.completedExercisesToday = [];
-        appState.activeDate = today;
-        saveState();
+        } catch (_) {}
       }
 
-      if (!appState.lastCompletedDate) return;
-
-      if (appState.lastCompletedDate === today || appState.lastCompletedDate === yesterday) {
-        return; // Série intacte
-      }
-
-      const lastDateObj = new Date(appState.lastCompletedDate + 'T12:00:00');
-      const todayObj = new Date(today + 'T12:00:00');
-      const diffDays = Math.round((todayObj - lastDateObj) / (1000 * 60 * 60 * 24)) - 1;
-
-      if (diffDays > 0) {
-        if (appState.jokers >= diffDays) {
-          for (let i = 1; i <= diffDays; i++) {
-            const missedDateObj = new Date(lastDateObj);
-            missedDateObj.setDate(lastDateObj.getDate() + i);
-            const iso = missedDateObj.toISOString().split('T')[0];
-            appState.history[iso] = 'joker';
+      function releaseWakeLock() {
+        try {
+          if (wakeLock) {
+            wakeLock.release();
+            wakeLock = null;
           }
-          appState.jokers -= diffDays;
-          appState.lastCompletedDate = yesterday;
-          saveState();
-        } else {
-          appState.streak = 0;
-          saveState();
-        }
-      }
-    }
-
-    /*************************************************************************
-     * 2. PROGRAMME PRÉPA PHYSIQUE HANDBALL U18 (< 35 MIN, ZÉRO FATIGUE)
-     *************************************************************************/
-    const WORKOUT_PLANS = [
-      {
-        id: 'day-a',
-        title: 'Jour A : Épaules, Thorax & Gainage Anti-Rotation',
-        subtitle: 'Protection épaule de tir et stabilité du tronc dans les duels U18.',
-        duration: '~26 min • 0 fatigue',
-        exercises: [
-          {
-            id: 'a1',
-            tag: 'Mobilité Thoracique',
-            name: 'Open Book au sol (Rotation thoracique)',
-            prescription: '2 séries × 40s par côté',
-            cue: 'Allongé sur le côté, genoux pliés à 90°, ouvre le bras supérieur en expirant pour poser l’omoplate au sol.',
-            timerConfig: { work: 40, rest: 10, sets: 4 }
-          },
-          {
-            id: 'a2',
-            tag: 'Mobilité Épaule',
-            name: 'Y-T-W-L contrôlés au sol (face contre terre)',
-            prescription: '3 séries × 45s • Rythme lent',
-            cue: 'Front posé sur une serviette, décolle les pouces vers le plafond en serrant les omoplates sans hausser les épaules.',
-            timerConfig: { work: 45, rest: 15, sets: 3 }
-          },
-          {
-            id: 'a3',
-            tag: 'Gainage Anti-Rotation',
-            name: 'Planche haute avec touches d’épaules lentes',
-            prescription: '3 séries × 40s • Repos 20s',
-            cue: 'Écarte légèrement les pieds, touche l’épaule opposée sans laisser le bassin pivoter d’un millimètre.',
-            timerConfig: { work: 40, rest: 20, sets: 3 }
-          },
-          {
-            id: 'a4',
-            tag: 'Gainage Profond',
-            name: 'Dead-Bug contrôlé (Bras / Jambe opposés)',
-            prescription: '3 séries × 45s • Repos 15s',
-            cue: 'Plaque fermement le bas du dos contre le tapis pendant toute l’extension. Expire à la descente.',
-            timerConfig: { work: 45, rest: 15, sets: 3 }
-          },
-          {
-            id: 'a5',
-            tag: 'Gainage Latéral',
-            name: 'Gainage latéral sur avant-bras + abduction',
-            prescription: '2 séries × 30s par côté',
-            cue: 'Alignement tête-bassin-chevilles parfait, pousse le sol avec l’avant-bras pour protéger l’épaule.',
-            timerConfig: { work: 30, rest: 15, sets: 4 }
-          }
-        ]
-      },
-      {
-        id: 'day-b',
-        title: 'Jour B : Hanches, Chevilles & Gainage Dynamique',
-        subtitle: 'Fluidité sur les feintes, changements de direction et réception de suspension.',
-        duration: '~28 min • 0 fatigue',
-        exercises: [
-          {
-            id: 'b1',
-            tag: 'Mobilité Hanches',
-            name: 'Transitions 90/90 assis au sol',
-            prescription: '3 séries × 45s • Fluide',
-            cue: 'Bascule les deux genoux d’un côté à l’autre en gardant le buste droit, sans forcer sur les genoux.',
-            timerConfig: { work: 45, rest: 15, sets: 3 }
-          },
-          {
-            id: 'b2',
-            tag: 'Mobilité Cheville & Chaîne antérieure',
-            name: 'Fente basse du coureur + poussée genou avant',
-            prescription: '2 séries × 40s par jambe',
-            cue: 'Avance le genou au-dessus des orteils tout en gardant le talon avant bien collé au sol.',
-            timerConfig: { work: 40, rest: 10, sets: 4 }
-          },
-          {
-            id: 'b3',
-            tag: 'Gainage Dynamique',
-            name: 'Bear Hold (Quadrupédie genoux décollés)',
-            prescription: '3 séries × 35s • Repos 20s',
-            cue: 'Genoux à 2 cm du sol, dos plat comme une table, respire calmement par le nez.',
-            timerConfig: { work: 35, rest: 20, sets: 3 }
-          },
-          {
-            id: 'b4',
-            tag: 'Gainage & Stabilité',
-            name: 'Bird-Dog avec pause isométrique 2s',
-            prescription: '3 séries × 45s • Repos 15s',
-            cue: 'Allonge le bras et la jambe opposée à l’horizontale, marque 2 secondes de pause sans cambrer.',
-            timerConfig: { work: 45, rest: 15, sets: 3 }
-          },
-          {
-            id: 'b5',
-            tag: 'Gainage Frontal',
-            name: 'Planche avant-bras avec rétroversion bassin (RKC)',
-            prescription: '3 séries × 30s • Repos 20s',
-            cue: 'Contracte fessiers et abdos à fond pendant 30s : court, intense sur le gainage mais zéro fatigue musculaire.',
-            timerConfig: { work: 30, rest: 20, sets: 3 }
-          }
-        ]
-      },
-      {
-        id: 'day-c',
-        title: 'Jour C : Chaîne Postérieure, Ischios & Proprioception',
-        subtitle: 'Prévention des blessures aux ischios/chevilles et explosivité d’appui.',
-        duration: '~25 min • 0 fatigue',
-        exercises: [
-          {
-            id: 'c1',
-            tag: 'Mobilité Chaîne Post.',
-            name: 'Chien tête en bas vers Cobra fluide',
-            prescription: '3 séries × 45s • Respiration',
-            cue: 'Alterne lentement l’étirement des mollets/ischios et l’ouverture de la cage thoracique.',
-            timerConfig: { work: 45, rest: 15, sets: 3 }
-          },
-          {
-            id: 'c2',
-            tag: 'Activation Chaîne Post.',
-            name: 'Pont fessier unilatéral (Glute Bridge)',
-            prescription: '2 séries × 35s par jambe',
-            cue: 'Pousse dans le talon, monte le bassin sans cambrer les lombaires, contrôle la descente.',
-            timerConfig: { work: 35, rest: 10, sets: 4 }
-          },
-          {
-            id: 'c3',
-            tag: 'Proprioception Cheville',
-            name: 'Équilibre unipodal + rotation tête / passe imaginaire',
-            prescription: '2 séries × 40s par pied',
-            cue: 'Genou légèrement fléchi, tourne la tête à gauche et à droite pour simuler la prise d’info en match.',
-            timerConfig: { work: 40, rest: 10, sets: 4 }
-          },
-          {
-            id: 'c4',
-            tag: 'Gainage Postérieur',
-            name: 'Planche inversée sur avant-bras ou mains',
-            prescription: '3 séries × 35s • Repos 20s',
-            cue: 'Ouvre les épaules, aligne épaules-bassin-chevilles et maintiens les fessiers engagés.',
-            timerConfig: { work: 35, rest: 20, sets: 3 }
-          },
-          {
-            id: 'c5',
-            tag: 'Gainage Obliques',
-            name: 'Hollow Body Hold (Banane) genoux fléchis',
-            prescription: '3 séries × 30s • Repos 20s',
-            cue: 'Décolle les omoplates du sol en gardant les lombaires collées au tapis.',
-            timerConfig: { work: 30, rest: 20, sets: 3 }
-          }
-        ]
-      }
-    ];
-
-    const MATCH_DAY_PLAN = {
-      id: 'match-day',
-      title: 'Mode Jour de Match / Récupération Active',
-      subtitle: 'Activation articulaire douce et respiration pour garder les jambes légères.',
-      duration: '~12 min • Récupération',
-      exercises: [
-        {
-          id: 'm1',
-          tag: 'Respiration & Système Nerveux',
-          name: 'Respiration diaphragmatique (4s inspire / 6s expire)',
-          prescription: '1 série × 90s • Allongé',
-          cue: 'Relâche les épaules et la mâchoire, gonfle le ventre à l’inspiration et vide lentement les poumons.',
-          timerConfig: { work: 90, rest: 10, sets: 1 }
-        },
-        {
-          id: 'm2',
-          tag: 'Déverrouillage Colonne',
-          name: 'Chat / Vache + Cercles d’épaules lents',
-          prescription: '2 séries × 45s • Sans forcer',
-          cue: 'Mobilise chaque vertèbre en douceur pour évacuer les raideurs.',
-          timerConfig: { work: 45, rest: 15, sets: 2 }
-        },
-        {
-          id: 'm3',
-          tag: 'Mobilité Hanches & Chevilles',
-          name: 'Squat profond tenu (Deep Squat Hold) avec appui',
-          prescription: '2 séries × 40s • Repos 20s',
-          cue: 'Descends confortablement entre les hanches, dos relâché, talons au sol.',
-          timerConfig: { work: 40, rest: 20, sets: 2 }
-        },
-        {
-          id: 'm4',
-          tag: 'Réveil Gainage Léger',
-          name: 'Bird-Dog lent et respiré',
-          prescription: '2 séries × 40s • Repos 15s',
-          cue: 'Active la ceinture abdominale en douceur sans aucune fatigue musculaire.',
-          timerConfig: { work: 40, rest: 15, sets: 2 }
-        }
-      ]
-    };
-
-    function getActiveWorkout() {
-      if (appState.matchDayMode) return MATCH_DAY_PLAN;
-      return WORKOUT_PLANS[appState.cycleDay] || WORKOUT_PLANS[0];
-    }
-
-    function selectCycleDay(dayIndex) {
-      appState.matchDayMode = false;
-      appState.cycleDay = dayIndex;
-      saveState();
-      renderTrainingDashboard();
-    }
-
-    function toggleMatchDayMode() {
-      appState.matchDayMode = !appState.matchDayMode;
-      saveState();
-      renderTrainingDashboard();
-    }
-
-    function toggleExerciseDone(exId) {
-      const idx = appState.completedExercisesToday.indexOf(exId);
-      if (idx === -1) {
-        appState.completedExercisesToday.push(exId);
-        playBeep(660, 0.08);
-      } else {
-        appState.completedExercisesToday.splice(idx, 1);
-      }
-      saveState();
-      renderTrainingDashboard();
-    }
-
-    function renderTrainingDashboard() {
-      const today = getTodayISO();
-      const isDoneToday = appState.lastCompletedDate === today;
-
-      // Mise à jour Streak & Jokers
-      document.getElementById('dash-streak').textContent = appState.streak;
-      document.getElementById('dash-best').textContent = `${appState.bestStreak} j`;
-      document.getElementById('dash-jokers').textContent = appState.jokers;
-      const daysUntilJoker = 7 - (appState.streak % 7);
-      document.getElementById('dash-next-joker').textContent = `${daysUntilJoker} j`;
-
-      // Bandeau des 7 derniers jours
-      const weekStrip = document.getElementById('week-strip');
-      weekStrip.innerHTML = '';
-      const dayLetters = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-      for (let offset = -6; offset <= 0; offset++) {
-        const iso = getDateOffsetISO(offset);
-        const dateObj = new Date(iso + 'T12:00:00');
-        const letter = dayLetters[dateObj.getDay()];
-        const status = appState.history[iso];
-        const isToday = offset === 0;
-
-        let cellClass = 'bg-black/60 border-white/10 text-slate-500';
-        let icon = letter;
-        if (status === 'done') {
-          cellClass = 'bg-courtOrange/20 border-courtOrange text-courtOrange';
-          icon = '🔥';
-        } else if (status === 'joker') {
-          cellClass = 'bg-courtBlue/20 border-courtBlue text-courtBlue';
-          icon = '🛡️';
-        } else if (isToday) {
-          cellClass = 'bg-surfaceHighlight border-courtBlue/60 text-white';
-        }
-
-        const pill = document.createElement('div');
-        pill.className = `flex flex-col items-center justify-center py-1.5 rounded-xl border text-[11px] font-extrabold ${cellClass}`;
-        pill.innerHTML = `<span>${icon}</span><span class="text-[9px] opacity-75 mt-0.5">${dateObj.getDate()}</span>`;
-        weekStrip.appendChild(pill);
+        } catch (_) {}
       }
 
-      // Onglets Cycle 3 Jours & Switch Match
-      [0, 1, 2].forEach(i => {
-        const tabBtn = document.getElementById(`tab-day-${i}`);
-        const isActive = !appState.matchDayMode && appState.cycleDay === i;
-        if (isActive) {
-          tabBtn.className = 'py-2.5 px-2 rounded-2xl text-xs font-extrabold border bg-courtBlue/20 border-courtBlue text-courtBlue transition-all btn-press';
-        } else {
-          tabBtn.className = 'py-2.5 px-2 rounded-2xl text-xs font-bold border bg-black/50 border-white/10 text-slate-400 transition-all btn-press';
-        }
-      });
-
-      const matchPill = document.getElementById('match-toggle-pill');
-      const matchDot = document.getElementById('match-toggle-dot');
-      const matchBtn = document.getElementById('match-mode-btn');
-      if (appState.matchDayMode) {
-        matchPill.className = 'w-11 h-6 rounded-full bg-emerald-500 p-0.5 transition-colors flex items-center shrink-0';
-        matchDot.className = 'w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-5';
-        matchBtn.className = 'w-full flex items-center justify-between p-3 rounded-2xl border border-emerald-500/40 bg-emerald-950/20 btn-press';
-      } else {
-        matchPill.className = 'w-11 h-6 rounded-full bg-white/15 p-0.5 transition-colors flex items-center shrink-0';
-        matchDot.className = 'w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-0';
-        matchBtn.className = 'w-full flex items-center justify-between p-3 rounded-2xl border border-white/10 bg-surfaceHighlight/60 btn-press';
+      /* Détection mode standalone iOS */
+      function checkStandaloneBanner() {
+        const isStandalone = window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        let dismissed = false;
+        try { dismissed = localStorage.getItem(BANNER_DISMISSED_KEY) === '1'; } catch (_) {}
+        const banner = document.getElementById('install-banner');
+        banner.classList.toggle('show', !isStandalone && !dismissed);
       }
 
-      // Affichage de la séance active
-      const plan = getActiveWorkout();
-      document.getElementById('workout-duration-badge').textContent = plan.duration;
-      document.getElementById('workout-title').textContent = plan.title;
-      document.getElementById('workout-subtitle').textContent = plan.subtitle;
-
-      const listEl = document.getElementById('exercises-list');
-      listEl.innerHTML = '';
-
-      plan.exercises.forEach((ex, index) => {
-        const checked = appState.completedExercisesToday.includes(ex.id);
-        const card = document.createElement('div');
-        card.className = `rounded-3xl p-4 border transition-all ${
-          checked
-            ? 'bg-emerald-950/20 border-emerald-500/35'
-            : 'bg-surface border-white/10'
-        }`;
-
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-3">
-            <button onclick="toggleExerciseDone('${ex.id}')" class="flex items-start gap-3 text-left flex-1 min-w-0 btn-press">
-              <div class="w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                checked
-                  ? 'bg-emerald-500 border-emerald-400 text-black font-black'
-                  : 'bg-black border-white/20 text-slate-500 font-bold'
-              }">
-                ${checked ? '✓' : index + 1}
-              </div>
-              <div class="min-w-0">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-courtBlue block">${ex.tag}</span>
-                <h3 class="text-sm font-extrabold text-white leading-snug mt-0.5 ${checked ? 'line-through opacity-75' : ''}">${ex.name}</h3>
-                <span class="text-xs font-semibold text-courtOrange block mt-1">${ex.prescription}</span>
-              </div>
-            </button>
-
-            <button onclick="openExerciseTimer('${ex.id}')" title="Lancer le chrono de cet exercice"
-              class="px-3 py-2 rounded-2xl bg-surfaceHighlight border border-white/15 text-xs font-extrabold text-courtBlue shrink-0 btn-press flex items-center gap-1">
-              <span>⏱️</span>
-              <span>${ex.timerConfig.work}s</span>
-            </button>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed mt-2.5 pl-10">
-            ${ex.cue}
-          </p>
-        `;
-        listEl.appendChild(card);
-      });
-
-      // État du bouton de validation de la séance
-      const completeBtn = document.getElementById('complete-workout-btn');
-      if (isDoneToday) {
-        completeBtn.className = 'w-full py-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-sm tracking-wide btn-press flex items-center justify-center gap-2';
-        completeBtn.innerHTML = '<span>SÉANCE DU JOUR VALIDÉE ✓</span><span>🔥</span>';
-      } else {
-        completeBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-courtBlue to-sky-400 text-black font-black text-sm tracking-wide shadow-xl shadow-sky-500/25 btn-press flex items-center justify-center gap-2';
-        completeBtn.innerHTML = '<span>VALIDER LA SÉANCE DU JOUR</span><span>🔥</span>';
-      }
-    }
-
-    function completeTodayWorkout() {
-      const today = getTodayISO();
-      const plan = getActiveWorkout();
-
-      // Cocher automatiquement tous les exercices de la séance
-      plan.exercises.forEach(ex => {
-        if (!appState.completedExercisesToday.includes(ex.id)) {
-          appState.completedExercisesToday.push(ex.id);
-        }
-      });
-
-      if (appState.lastCompletedDate === today) {
-        saveState();
-        renderTrainingDashboard();
-        document.getElementById('cel-title').textContent = `Streak : ${appState.streak} jour${appState.streak > 1 ? 's' : ''} !`;
-        document.getElementById('cel-message').textContent = 'Ta séance d’aujourd’hui est déjà validée. Repos et hydratation pour garder du jus !';
-        document.getElementById('celebration-modal').classList.remove('hidden');
-        return;
-      }
-
-      // Incrémenter le streak
-      appState.streak += 1;
-      if (appState.streak > appState.bestStreak) {
-        appState.bestStreak = appState.streak;
-      }
-      appState.lastCompletedDate = today;
-      appState.history[today] = 'done';
-
-      // Rotation automatique du cycle pour demain si pas en mode jour de match
-      if (!appState.matchDayMode) {
-        appState.cycleDay = (appState.cycleDay + 1) % 3;
-      }
-
-      // Gain d'un Joker tous les 7 jours validés
-      let jokerMessage = '';
-      if (appState.streak % 7 === 0) {
-        appState.jokers += 1;
-        jokerMessage = ' Bravo : tu gagnes +1 Joker 🛡️ pour ton palier de 7 jours !';
-      }
-
-      saveState();
-      renderTrainingDashboard();
-      playVictoryChord();
-
-      document.getElementById('cel-title').textContent = `Streak : ${appState.streak} jour${appState.streak > 1 ? 's' : ''} !`;
-      document.getElementById('cel-message').textContent = `Mobilité et gainage validés sans fatigue musculaire.${jokerMessage}`;
-      document.getElementById('celebration-modal').classList.remove('hidden');
-    }
-
-    function closeCelebrationModal() {
-      document.getElementById('celebration-modal').classList.add('hidden');
-    }
-
-    /*************************************************************************
-     * 3. MINUTEUR INTÉGRÉ EN BAS D'ÉCRAN (30S, 45S, 60S, 90S + WAKE LOCK)
-     *************************************************************************/
-    let dockTimer = {
-      preset: 45,
-      remaining: 45,
-      running: false,
-      intervalId: null
-    };
-
-    function formatSecondsMMSS(totalSeconds) {
-      const s = Math.max(0, Math.floor(totalSeconds));
-      const mins = String(Math.floor(s / 60)).padStart(2, '0');
-      const secs = String(s % 60).padStart(2, '0');
-      return `${mins}:${secs}`;
-    }
-
-    function updateDockTimerUI() {
-      document.getElementById('dock-timer-display').textContent = formatSecondsMMSS(dockTimer.remaining);
-      const ratio = dockTimer.preset > 0 ? (dockTimer.remaining / dockTimer.preset) * 100 : 100;
-      document.getElementById('dock-timer-bar').style.width = `${Math.max(0, Math.min(100, ratio))}%`;
-
-      [30, 45, 60, 90].forEach(sec => {
-        const btn = document.getElementById(`preset-btn-${sec}`);
-        if (!btn) return;
-        if (dockTimer.preset === sec) {
-          btn.className = 'py-2 rounded-xl bg-courtBlue/20 border border-courtBlue text-xs font-extrabold text-courtBlue btn-press';
-        } else {
-          btn.className = 'py-2 rounded-xl bg-surfaceHighlight border border-white/10 text-xs font-extrabold text-slate-200 btn-press';
-        }
-      });
-
-      const startBtn = document.getElementById('dock-timer-start-btn');
-      const labelEl = document.getElementById('dock-timer-label');
-      if (dockTimer.running) {
-        startBtn.textContent = '⏸ Pause';
-        startBtn.className = 'col-span-2 py-3 rounded-2xl bg-courtOrange text-black font-black text-xs uppercase tracking-wider btn-press';
-        labelEl.textContent = 'En cours • Écran maintenu allumé ☀️';
-      } else {
-        startBtn.textContent = dockTimer.remaining < dockTimer.preset && dockTimer.remaining > 0 ? '▶ Reprendre' : '▶ Démarrer';
-        startBtn.className = 'col-span-2 py-3 rounded-2xl bg-courtBlue text-black font-black text-xs uppercase tracking-wider btn-press';
-        labelEl.textContent = `Préréglage ${dockTimer.preset}s • Prêt`;
-      }
-    }
-
-    function setDockTimerPreset(seconds) {
-      clearInterval(dockTimer.intervalId);
-      dockTimer.running = false;
-      dockTimer.preset = seconds;
-      dockTimer.remaining = seconds;
-      releaseWakeLock();
-      updateDockTimerUI();
-    }
-
-    function toggleDockTimer() {
-      if (dockTimer.running) {
-        clearInterval(dockTimer.intervalId);
-        dockTimer.running = false;
-        releaseWakeLock();
-        updateDockTimerUI();
-        return;
-      }
-
-      if (dockTimer.remaining <= 0) {
-        dockTimer.remaining = dockTimer.preset;
-      }
-
-      dockTimer.running = true;
-      requestWakeLock();
-      playBeep(660, 0.1);
-      updateDockTimerUI();
-
-      dockTimer.intervalId = setInterval(() => {
-        if (!dockTimer.running) return;
-        if (dockTimer.remaining > 1) {
-          dockTimer.remaining -= 1;
-          if (dockTimer.remaining <= 3) {
-            playBeep(440, 0.08);
-          }
-          updateDockTimerUI();
-        } else {
-          dockTimer.remaining = 0;
-          dockTimer.running = false;
-          clearInterval(dockTimer.intervalId);
-          releaseWakeLock();
-          playVictoryChord();
-          updateDockTimerUI();
-          document.getElementById('dock-timer-label').textContent = 'Terminé ! Série complétée ✓';
-        }
-      }, 1000);
-    }
-
-    function resetDockTimer() {
-      clearInterval(dockTimer.intervalId);
-      dockTimer.running = false;
-      dockTimer.remaining = dockTimer.preset;
-      releaseWakeLock();
-      updateDockTimerUI();
-    }
-
-    /*************************************************************************
-     * 4. ONGLET PROFIL, STATISTIQUES & NAVIGATION
-     *************************************************************************/
-    function switchMainTab(tabName) {
-      activeMainTab = tabName;
-      const trainingView = document.getElementById('tab-view-training');
-      const profileView = document.getElementById('tab-view-profile');
-      const navTraining = document.getElementById('nav-btn-training');
-      const navProfile = document.getElementById('nav-btn-profile');
-
-      if (tabName === 'training') {
-        trainingView.classList.remove('hidden');
-        profileView.classList.add('hidden');
-        navTraining.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-courtBlue transition-colors btn-press';
-        navProfile.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 transition-colors btn-press';
-        renderTrainingDashboard();
-      } else {
-        trainingView.classList.add('hidden');
-        profileView.classList.remove('hidden');
-        navTraining.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 transition-colors btn-press';
-        navProfile.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-courtBlue transition-colors btn-press';
-        renderProfileAndStats();
-      }
-    }
-
-    function updateDynamicHeader() {
-      const p = appState.profile;
-      const s = appState.stats;
-      document.getElementById('header-club-badge').textContent = `${p.club} • ${p.category}`;
-      document.getElementById('header-player-name').textContent = p.name;
-      document.getElementById('header-position-sub').textContent = p.position;
-      const totalPts = (Number(s.goals) || 0) + (Number(s.assists) || 0);
-      document.getElementById('header-contrib-badge').textContent = `${totalPts} pts`;
-    }
-
-    function renderProfileAndStats() {
-      updateDynamicHeader();
-      const p = appState.profile;
-      const s = appState.stats;
-
-      document.getElementById('cfg-name').value = p.name || '';
-      document.getElementById('cfg-club').value = p.club || '';
-      document.getElementById('cfg-category').value = p.category || '';
-      document.getElementById('cfg-position').value = p.position || 'Arrière / Demi-centre';
-      document.getElementById('profile-position-pill').textContent = p.position || 'Arrière / Demi-centre';
-
-      const matches = Math.max(0, Number(s.matches) || 0);
-      const goals = Math.max(0, Number(s.goals) || 0);
-      const assists = Math.max(0, Number(s.assists) || 0);
-      const steals = Math.max(0, Number(s.steals) || 0);
-
-      document.getElementById('input-stat-matches').value = matches;
-      document.getElementById('input-stat-goals').value = goals;
-      document.getElementById('input-stat-assists').value = assists;
-      document.getElementById('input-stat-steals').value = steals;
-
-      const avgGoals = matches > 0 ? (goals / matches).toFixed(2) : '0.00';
-      const avgAssists = matches > 0 ? (assists / matches).toFixed(2) : '0.00';
-      document.getElementById('stat-avg-goals').textContent = avgGoals;
-      document.getElementById('stat-avg-assists').textContent = avgAssists;
-      document.getElementById('stat-total-contrib').textContent = goals + assists;
-
-      updateInstallStatusUI();
-    }
-
-    function adjustStat(field, delta) {
-      const current = Math.max(0, Number(appState.stats[field]) || 0);
-      appState.stats[field] = Math.max(0, current + delta);
-      saveState();
-      renderProfileAndStats();
-      playBeep(delta > 0 ? 620 : 420, 0.06);
-    }
-
-    function setStatDirect(field, rawValue) {
-      const val = Math.max(0, parseInt(rawValue, 10) || 0);
-      appState.stats[field] = val;
-      saveState();
-      renderProfileAndStats();
-    }
-
-    function saveProfileConfig() {
-      const nameVal = document.getElementById('cfg-name').value.trim();
-      const clubVal = document.getElementById('cfg-club').value.trim();
-      const catVal = document.getElementById('cfg-category').value.trim();
-      const posVal = document.getElementById('cfg-position').value;
-
-      if (nameVal) appState.profile.name = nameVal;
-      if (clubVal) appState.profile.club = clubVal;
-      if (catVal) appState.profile.category = catVal;
-      if (posVal) appState.profile.position = posVal;
-
-      saveState();
-      renderProfileAndStats();
-      playBeep(660, 0.1);
-
-      const toast = document.getElementById('profile-save-toast');
-      toast.classList.remove('opacity-0');
-      setTimeout(() => toast.classList.add('opacity-0'), 2000);
-    }
-
-    /*************************************************************************
-     * 5. CHRONOMÈTRE SÉRIE PAR EXERCICE & SYNTHÉTISEUR AUDIO (WEB AUDIO API)
-     *************************************************************************/
-    let audioCtx = null;
-    function getAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
-    function playBeep(freq = 520, duration = 0.12) {
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(0.14, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch (_) {}
-    }
-
-    function playVictoryChord() {
-      playBeep(523.25, 0.14);
-      setTimeout(() => playBeep(659.25, 0.14), 110);
-      setTimeout(() => playBeep(783.99, 0.25), 220);
-    }
-
-    let timerState = {
-      active: false,
-      paused: false,
-      intervalId: null,
-      exName: '',
-      exCue: '',
-      workSec: 30,
-      restSec: 15,
-      totalSets: 3,
-      currentSet: 1,
-      phase: 'work',
-      remaining: 30,
-      phaseTotal: 30
-    };
-    let wakeLockSentinel = null;
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && !wakeLockSentinel) {
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-        }
-      } catch (_) {}
-    }
-
-    function releaseWakeLock() {
-      try {
-        if (wakeLockSentinel) {
-          wakeLockSentinel.release();
-          wakeLockSentinel = null;
-        }
-      } catch (_) {}
-    }
-
-    function openExerciseTimer(exId) {
-      const plan = getActiveWorkout();
-      const ex = plan.exercises.find(item => item.id === exId);
-      if (!ex) return;
-
-      clearInterval(timerState.intervalId);
-      timerState = {
-        active: true,
-        paused: false,
-        intervalId: null,
-        exName: ex.name,
-        exCue: ex.cue,
-        workSec: ex.timerConfig.work,
-        restSec: ex.timerConfig.rest,
-        totalSets: ex.timerConfig.sets,
-        currentSet: 1,
-        phase: 'work',
-        remaining: ex.timerConfig.work,
-        phaseTotal: ex.timerConfig.work
+      window.dismissInstallBanner = function () {
+        document.getElementById('install-banner').classList.remove('show');
+        try { localStorage.setItem(BANNER_DISMISSED_KEY, '1'); } catch (_) {}
       };
 
-      document.getElementById('timer-ex-name').textContent = ex.name;
-      document.getElementById('timer-cue').textContent = ex.cue;
-      document.getElementById('timer-play-btn').textContent = 'PAUSE';
-      document.getElementById('timer-modal').classList.remove('hidden');
-
-      updateTimerVisuals();
-      requestWakeLock();
-      playBeep(660, 0.12);
-
-      timerState.intervalId = setInterval(tickTimer, 1000);
-    }
-
-    function tickTimer() {
-      if (!timerState.active || timerState.paused) return;
-
-      if (timerState.remaining > 1) {
-        timerState.remaining -= 1;
-        if (timerState.remaining <= 3) {
-          playBeep(440, 0.08);
+      /* Programme quotidien universel (< 35 min, sans fatigue) */
+      const PLANS = [
+        {
+          id: 'day-a',
+          title: 'Jour A — Épaules & Anti-rotation',
+          subtitle: 'Protège l’épaule de tir et stabilise le tronc dans les contacts.',
+          duration: '~24 min',
+          exercises: [
+            {
+              id: 'a1',
+              tag: 'Mobilité thoracique',
+              name: 'Mobilité thoracique (Open Book au sol)',
+              prescription: '2 séries × 40s par côté',
+              seconds: 40,
+              videoId: 'Iwr6y_4xW58',
+              searchQuery: 'open book thoracic mobility exercise',
+              joints: ['Épaules', 'Thorax', 'Hanches'],
+              cue: 'Genoux pliés à 90°, ouvre le bras supérieur en expirant pour rapprocher l’omoplate du sol.'
+            },
+            {
+              id: 'a2',
+              tag: 'Stabilité scapulaire',
+              name: 'Rotation externe des épaules',
+              prescription: '2 séries × 12 répétitions par bras',
+              seconds: 45,
+              videoId: '6u_8O0iT3s0',
+              searchQuery: 'shoulder external rotation exercise handball',
+              joints: ['Épaules', 'Coudes', 'Thorax'],
+              cue: 'Coude collé au corps à 90°, tourne lentement l’avant-bras vers l’extérieur sans cambrer.'
+            },
+            {
+              id: 'a3',
+              tag: 'Gainage anti-rotation',
+              name: 'Pallof Press / Gainage anti-rotation',
+              prescription: '3 séries × 40s • Repos 20s',
+              seconds: 40,
+              videoId: 'AH_QZLm_0-s',
+              searchQuery: 'pallof press anti rotation core exercise',
+              joints: ['Épaules', 'Thorax', 'Lombaires', 'Hanches'],
+              cue: 'Garde le buste et le bassin parfaitement alignés en résistant à la torsion.'
+            },
+            {
+              id: 'a4',
+              tag: 'Gainage profond',
+              name: 'Dead Bug contrôlé',
+              prescription: '3 séries × 45s • Repos 15s',
+              seconds: 45,
+              videoId: '4XLEnwUr1d8',
+              searchQuery: 'dead bug exercise proper form',
+              joints: ['Épaules', 'Lombaires', 'Hanches', 'Genoux'],
+              cue: 'Plaque fermement le bas du dos au tapis pendant toute l’extension bras/jambe opposés.'
+            }
+          ]
+        },
+        {
+          id: 'day-b',
+          title: 'Jour B — Hanches, Chevilles & Gainage dynamique',
+          subtitle: 'Fluidifie les feintes, changements d’appuis et réceptions.',
+          duration: '~26 min',
+          exercises: [
+            {
+              id: 'b1',
+              tag: 'Mobilité de hanche',
+              name: 'Ouverture de hanches 90/90',
+              prescription: '2 séries × 45s par côté',
+              seconds: 45,
+              videoId: 't_5P4hL5m5Q',
+              searchQuery: '90 90 hip mobility drill',
+              joints: ['Hanches', 'Genoux', 'Lombaires'],
+              cue: 'Dos droit, bascule doucement le buste vers le tibia avant puis change de côté.'
+            },
+            {
+              id: 'b2',
+              tag: 'Mobilité de cheville',
+              name: 'Mobilité cheville au mur (knee to wall)',
+              prescription: '2 séries × 40s par pied',
+              seconds: 40,
+              videoId: 'IikP_teeLkI',
+              searchQuery: 'knee to wall ankle mobility drill',
+              joints: ['Chevilles', 'Genoux', 'Hanches'],
+              cue: 'Avance le genou vers le mur sans jamais décoller le talon du sol.'
+            },
+            {
+              id: 'b3',
+              tag: 'Gainage dynamique',
+              name: 'Planche dynamique / Mountain climbers lents',
+              prescription: '3 séries × 40s • Repos 20s',
+              seconds: 40,
+              videoId: 'nmwgirgXLYM',
+              searchQuery: 'slow controlled mountain climbers exercise',
+              joints: ['Épaules', 'Lombaires', 'Hanches', 'Genoux'],
+              cue: 'Ramène le genou vers la poitrine sans à-coups en gardant le bassin bas et stable.'
+            },
+            {
+              id: 'b4',
+              tag: 'Gainage latéral',
+              name: 'Gainage latéral sur avant-bras',
+              prescription: '2 séries × 30s par côté',
+              seconds: 30,
+              videoId: 'K2VljzCC16g',
+              searchQuery: 'side plank proper form exercise',
+              joints: ['Épaules', 'Hanches', 'Chevilles'],
+              cue: 'Alignement tête-bassin-chevilles droit, pousse le sol avec l’avant-bras d’appui.'
+            }
+          ]
+        },
+        {
+          id: 'day-c',
+          title: 'Jour C — Chaîne postérieure & Proprioception',
+          subtitle: 'Renforce les appuis et prévient les blessures aux ischios et chevilles.',
+          duration: '~22 min',
+          exercises: [
+            {
+              id: 'c1',
+              tag: 'Stabilité du tronc',
+              name: 'Bird-Dog lent et contrôlé',
+              prescription: '3 séries × 45s • Repos 15s',
+              seconds: 45,
+              videoId: 'wiFNA3sqjCA',
+              searchQuery: 'bird dog exercise proper form',
+              joints: ['Épaules', 'Thorax', 'Lombaires', 'Hanches'],
+              cue: 'Allonge bras et jambe opposés à l’horizontale, pause de 2s sans creuser le dos.'
+            },
+            {
+              id: 'c2',
+              tag: 'Chaîne postérieure',
+              name: 'Pont fessier sur une jambe',
+              prescription: '2 séries × 35s par jambe',
+              seconds: 35,
+              videoId: 'AVAXhy6pl7o',
+              searchQuery: 'single leg glute bridge exercise',
+              joints: ['Hanches', 'Genoux', 'Chevilles', 'Lombaires'],
+              cue: 'Pousse fort dans le talon d’appui, aligne épaules-bassin-genou sans cambrer.'
+            },
+            {
+              id: 'c3',
+              tag: 'Proprioception',
+              name: 'Équilibre unipodal (yeux ouverts / fermés)',
+              prescription: '2 séries × 40s par pied',
+              seconds: 40,
+              videoId: '1H3v5M0y3l0',
+              searchQuery: 'single leg balance ankle proprioception',
+              joints: ['Chevilles', 'Genoux', 'Hanches'],
+              cue: 'Genou légèrement fléchi, fixe un point puis ferme les yeux 10s pour intensifier.'
+            },
+            {
+              id: 'c4',
+              tag: 'Renforcement postural',
+              name: 'Gainage superman contrôlé',
+              prescription: '3 séries × 30s • Repos 20s',
+              seconds: 30,
+              videoId: 'z6PJMT2y8GQ',
+              searchQuery: 'superman hold back exercise proper form',
+              joints: ['Épaules', 'Thorax', 'Lombaires', 'Hanches'],
+              cue: 'Décolle légèrement buste et cuisses en gardant la nuque longue et le regard au sol.'
+            }
+          ]
         }
-        updateTimerVisuals();
-      } else {
-        advanceTimerPhase();
-      }
-    }
+      ];
 
-    function advanceTimerPhase() {
-      if (timerState.phase === 'work') {
-        if (timerState.currentSet >= timerState.totalSets) {
-          playVictoryChord();
-          closeTimerModal();
+      const MATCH_PLAN = {
+        id: 'match',
+        title: 'Jour de match — Récupération active',
+        subtitle: 'Activation douce et relâchement sans fatigue musculaire.',
+        duration: '12 min',
+        exercises: [
+          {
+            id: 'm1',
+            tag: 'Respiration & Récupération',
+            name: 'Respiration diaphragmatique (ventrale)',
+            prescription: '3 min • Inspire 4s / Expire 6s',
+            seconds: 60,
+            videoId: '0Ua9bOsZTYg',
+            searchQuery: 'diaphragmatic breathing recovery athletes',
+            joints: ['Thorax', 'Lombaires'],
+            cue: 'Pose une main sur le ventre pour relâcher les épaules et faire baisser la pression.'
+          },
+          {
+            id: 'm2',
+            tag: 'Mobilité douce',
+            name: 'Mobilité douce épaules et hanches',
+            prescription: '2 séries × 45s par côté',
+            seconds: 45,
+            videoId: 'Iwr6y_4xW58',
+            searchQuery: 'gentle shoulder and hip mobility warmup',
+            joints: ['Épaules', 'Thorax', 'Hanches'],
+            cue: 'Enchaîne les rotations lentes dans une amplitude confortable sans jamais forcer.'
+          },
+          {
+            id: 'm3',
+            tag: 'Étirements dynamiques',
+            name: 'Étirements légers dynamiques pré-match',
+            prescription: '2 séries × 40s',
+            seconds: 40,
+            videoId: 't_5P4hL5m5Q',
+            searchQuery: 'dynamic stretching handball warmup',
+            joints: ['Hanches', 'Genoux', 'Chevilles'],
+            cue: 'Garde les mouvements fluides pour réveiller les appuis et conserver du tonus.'
+          }
+        ]
+      };
+
+      function getCurrentPlan() {
+        return state.matchMode ? MATCH_PLAN : (PLANS[state.cycleDay] || PLANS[0]);
+      }
+
+      /* En-tête & Streak */
+      function renderHeader() {
+        const p = state.profile;
+        const s = state.stats;
+        const totalPts = (Number(s.goals) || 0) + (Number(s.assists) || 0);
+        document.getElementById('header-subtitle').textContent = `${p.club} • ${p.category} • ${p.position}`;
+        document.getElementById('header-pts-badge').textContent = `${totalPts} ${plural(totalPts, 'pt', 'pts')} (B+P)`;
+      }
+
+      function renderStreak() {
+        const today = getTodayISO();
+        const doneToday = state.lastCompletedDate === today;
+        const mod = state.streak % 7;
+        const nextJokerIn = 7 - mod;
+
+        document.getElementById('streak-num').textContent = state.streak;
+        document.getElementById('streak-unit').textContent = `${plural(state.streak, 'jour', 'jours')} de suite`;
+        document.getElementById('best-streak').textContent = `${state.bestStreak} j`;
+        document.getElementById('next-joker').textContent = `${nextJokerIn} j`;
+        document.getElementById('jokers-count').textContent = state.jokers;
+        document.getElementById('jokers-label').textContent = plural(state.jokers, 'Joker', 'Jokers');
+        document.getElementById('joker-progress-text').textContent = `${mod} / 7`;
+        document.getElementById('joker-progress-fill').style.width = `${(mod / 7) * 100}%`;
+
+        document.getElementById('use-joker-btn').disabled = state.jokers <= 0 || doneToday;
+
+        const weekStrip = document.getElementById('week-strip');
+        weekStrip.innerHTML = '';
+        const letters = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+        for (let offset = -6; offset <= 0; offset++) {
+          const iso = getOffsetISO(offset);
+          const d = new Date(iso + 'T12:00:00');
+          const status = state.history[iso];
+          const cell = document.createElement('div');
+          let cls = 'day-cell';
+          let icon = letters[d.getDay()];
+          if (status === 'done') {
+            cls += ' done';
+            icon = '🔥';
+          } else if (status === 'joker') {
+            cls += ' joker';
+            icon = '🛡️';
+          } else if (offset === 0) {
+            cls += ' today';
+          }
+          cell.className = cls;
+          cell.innerHTML = `<span>${icon}</span><span class="day-num">${d.getDate()}</span>`;
+          weekStrip.appendChild(cell);
+        }
+      }
+
+      function showJokerFeedback(msg) {
+        const el = document.getElementById('joker-feedback');
+        el.textContent = msg;
+        el.classList.add('show');
+      }
+
+      window.useManualJoker = function () {
+        const today = getTodayISO();
+        if (state.jokers <= 0 || state.lastCompletedDate === today) return;
+        state.jokers -= 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        state.lastCompletedDate = today;
+        state.history[today] = 'joker';
+        if (state.streak % 7 === 0) state.jokers += 1;
+        saveState();
+        renderTraining();
+        playBeep(587.33, 0.14);
+        showJokerFeedback(`1 joker utilisé ! Série maintenue à ${state.streak} ${plural(state.streak, 'jour', 'jours')}.`);
+      };
+
+      /* Rendu de l'onglet Entraînement */
+      function renderTraining() {
+        renderHeader();
+        renderStreak();
+
+        [0, 1, 2].forEach(i => {
+          document.getElementById(`cycle-btn-${i}`).classList.toggle('active', !state.matchMode && state.cycleDay === i);
+        });
+        document.getElementById('match-mode-btn').classList.toggle('active', state.matchMode);
+
+        const plan = getCurrentPlan();
+        document.getElementById('session-title').textContent = plan.title;
+        document.getElementById('session-subtitle').textContent = plan.subtitle;
+        document.getElementById('session-duration').textContent = plan.duration;
+
+        const list = document.getElementById('exercises-list');
+        list.innerHTML = '';
+
+        plan.exercises.forEach((ex, idx) => {
+          const checked = state.completedExercises.includes(ex.id);
+          const badgesHtml = ex.joints
+            .map(j => `<span class="joint-badge"><span class="joint-dot"></span>${j}</span>`)
+            .join('');
+          const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.searchQuery)}`;
+
+          const card = document.createElement('article');
+          card.className = 'exercise-card' + (checked ? ' checked' : '');
+          card.innerHTML = `
+            <div class="exercise-top">
+              <button type="button" class="exercise-check-area" onclick="toggleExercise('${ex.id}')">
+                <div class="check-box">${checked ? '✓' : idx + 1}</div>
+                <div>
+                  <span class="exercise-tag">${ex.tag}</span>
+                  <div class="exercise-name">${ex.name}</div>
+                  <span class="exercise-prescription">${ex.prescription}</span>
+                </div>
+              </button>
+              <button type="button" class="ex-timer-btn" onclick="startExerciseTimer('${ex.id}')">⏱️ ${ex.seconds}s</button>
+            </div>
+            <div class="video-frame">
+              <iframe
+                src="https://www.youtube.com/embed/${ex.videoId}?rel=0&modestbranding=1&playsinline=1"
+                title="Démonstration : ${ex.name}"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-link-row">
+              <a class="yt-search-link" href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer">
+                ▶ Voir plus de démos sur YouTube
+              </a>
+            </div>
+            <div class="joints-bar">
+              <span class="joints-prefix">Articulations :</span>
+              ${badgesHtml}
+            </div>
+            <p class="exercise-cue">${ex.cue}</p>
+          `;
+          list.appendChild(card);
+        });
+
+        const validateBtn = document.getElementById('validate-btn');
+        if (state.lastCompletedDate === getTodayISO()) {
+          validateBtn.className = 'primary-btn validated';
+          validateBtn.textContent = 'Séance du jour validée ✓';
+        } else {
+          validateBtn.className = 'primary-btn';
+          validateBtn.textContent = 'VALIDER LA SÉANCE DU JOUR';
+        }
+      }
+
+      window.selectCycleDay = function (dayIdx) {
+        state.matchMode = false;
+        state.cycleDay = dayIdx;
+        saveState();
+        renderTraining();
+      };
+
+      window.toggleMatchMode = function () {
+        state.matchMode = !state.matchMode;
+        saveState();
+        renderTraining();
+      };
+
+      window.toggleExercise = function (exId) {
+        const idx = state.completedExercises.indexOf(exId);
+        if (idx === -1) {
+          state.completedExercises.push(exId);
+          playBeep(660, 0.08);
+        } else {
+          state.completedExercises.splice(idx, 1);
+        }
+        saveState();
+        renderTraining();
+      };
+
+      window.completeTodayWorkout = function () {
+        const today = getTodayISO();
+        if (state.lastCompletedDate === today) {
+          showJokerFeedback('Ta séance du jour est déjà validée.');
           return;
         }
-        timerState.phase = 'rest';
-        timerState.remaining = timerState.restSec;
-        timerState.phaseTotal = timerState.restSec;
-        playBeep(392, 0.18);
-      } else {
-        timerState.currentSet += 1;
-        timerState.phase = 'work';
-        timerState.remaining = timerState.workSec;
-        timerState.phaseTotal = timerState.workSec;
-        playBeep(660, 0.18);
-      }
-      updateTimerVisuals();
-    }
-
-    function updateTimerVisuals() {
-      const mins = String(Math.floor(timerState.remaining / 60)).padStart(2, '0');
-      const secs = String(timerState.remaining % 60).padStart(2, '0');
-      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
-      document.getElementById('timer-set-info').textContent = `Série ${timerState.currentSet} / ${timerState.totalSets}`;
-
-      const phaseEl = document.getElementById('timer-phase');
-      const ringEl = document.getElementById('timer-ring');
-      if (timerState.phase === 'work') {
-        phaseEl.textContent = 'EFFORT • GAINAGE / MOBILITÉ';
-        phaseEl.className = 'text-xs font-extrabold uppercase tracking-widest text-courtOrange mb-1';
-        ringEl.setAttribute('stroke', '#0EA5E9');
-      } else {
-        phaseEl.textContent = 'RÉCUPÉRATION';
-        phaseEl.className = 'text-xs font-extrabold uppercase tracking-widest text-emerald-400 mb-1';
-        ringEl.setAttribute('stroke', '#10B981');
-      }
-
-      const circumference = 326.72;
-      const ratio = Math.max(0, Math.min(1, timerState.remaining / Math.max(1, timerState.phaseTotal)));
-      ringEl.setAttribute('stroke-dashoffset', String(circumference * (1 - ratio)));
-    }
-
-    function toggleTimerPlay() {
-      timerState.paused = !timerState.paused;
-      document.getElementById('timer-play-btn').textContent = timerState.paused ? 'REPRENDRE' : 'PAUSE';
-    }
-
-    function resetCurrentInterval() {
-      timerState.remaining = timerState.phaseTotal;
-      updateTimerVisuals();
-    }
-
-    function skipTimerPhase() {
-      advanceTimerPhase();
-    }
-
-    function closeTimerModal() {
-      timerState.active = false;
-      clearInterval(timerState.intervalId);
-      releaseWakeLock();
-      document.getElementById('timer-modal').classList.add('hidden');
-    }
-
-    /*************************************************************************
-     * 6. SAUVEGARDE / EXPORT, IMPORT & RÉINITIALISATION
-     *************************************************************************/
-    function openBackupModal() {
-      const area = document.getElementById('backup-code-area');
-      const status = document.getElementById('backup-status');
-      if (status) status.classList.add('hidden');
-      if (area) {
-        area.value = JSON.stringify(appState);
-      }
-      document.getElementById('backup-modal').classList.remove('hidden');
-    }
-
-    function closeBackupModal() {
-      document.getElementById('backup-modal').classList.add('hidden');
-    }
-
-    function copyBackupCode() {
-      const area = document.getElementById('backup-code-area');
-      const status = document.getElementById('backup-status');
-      if (!area) return;
-      area.select();
-      area.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        if (status) {
-          status.textContent = 'Code copié dans le presse-papiers ✓';
-          status.className = 'text-center text-xs font-semibold text-emerald-400';
-          status.classList.remove('hidden');
-        }
-      } catch (_) {
-        if (status) {
-          status.textContent = 'Sélectionne et copie le texte manuellement.';
-          status.className = 'text-center text-xs font-semibold text-courtOrange';
-          status.classList.remove('hidden');
-        }
-      }
-    }
-
-    function importBackupCode() {
-      const area = document.getElementById('backup-code-area');
-      const status = document.getElementById('backup-status');
-      if (!area) return;
-      try {
-        const parsed = JSON.parse(area.value.trim());
-        if (!parsed || typeof parsed !== 'object') throw new Error('Format invalide');
-        const def = getDefaultState();
-        appState = {
-          ...def,
-          ...parsed,
-          profile: { ...def.profile, ...(parsed.profile || {}) },
-          stats: { ...def.stats, ...(parsed.stats || {}) }
-        };
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        state.lastCompletedDate = today;
+        state.history[today] = 'done';
+        if (state.streak % 7 === 0) state.jokers += 1;
         saveState();
-        if (status) {
-          status.textContent = 'Progression et profil restaurés avec succès ✓';
-          status.className = 'text-center text-xs font-semibold text-emerald-400';
-          status.classList.remove('hidden');
+        renderTraining();
+        playEndChord();
+        showJokerFeedback(`Séance validée ! Série en cours : ${state.streak} ${plural(state.streak, 'jour', 'jours')}.`);
+      };
+
+      /* Chronomètre fixe */
+      const chrono = {
+        preset: 45,
+        remaining: 45,
+        running: false,
+        intervalId: null,
+        label: 'Chrono • Prêt (45s)'
+      };
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      function renderChrono() {
+        document.getElementById('chrono-time').textContent = formatMMSS(chrono.remaining);
+        document.getElementById('chrono-label').textContent = chrono.label;
+        const pct = chrono.preset > 0 ? (chrono.remaining / chrono.preset) * 100 : 100;
+        document.getElementById('chrono-progress').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+
+        [30, 45, 60, 90].forEach(val => {
+          document.getElementById(`preset-${val}`).classList.toggle('active', chrono.preset === val);
+        });
+
+        const btn = document.getElementById('chrono-start-btn');
+        btn.textContent = chrono.running ? 'Pause' : 'Démarrer';
+        btn.classList.toggle('running', chrono.running);
+      }
+
+      window.setChronoPreset = function (sec) {
+        clearInterval(chrono.intervalId);
+        chrono.running = false;
+        chrono.preset = sec;
+        chrono.remaining = sec;
+        chrono.label = `Chrono • Prêt (${sec}s)`;
+        releaseWakeLock();
+        renderChrono();
+      };
+
+      window.startExerciseTimer = function (exId) {
+        const ex = getCurrentPlan().exercises.find(item => item.id === exId);
+        if (!ex) return;
+        clearInterval(chrono.intervalId);
+        chrono.running = false;
+        chrono.preset = ex.seconds;
+        chrono.remaining = ex.seconds;
+        chrono.label = `${ex.name} (${ex.seconds}s)`;
+        toggleChrono();
+      };
+
+      window.toggleChrono = function () {
+        if (chrono.running) {
+          clearInterval(chrono.intervalId);
+          chrono.running = false;
+          chrono.label = 'Chrono • En pause';
+          releaseWakeLock();
+          renderChrono();
+          return;
         }
-        setTimeout(() => {
-          closeBackupModal();
-          bootApp();
-        }, 800);
-      } catch (_) {
-        if (status) {
-          status.textContent = 'Code invalide : vérifie que tu as collé tout le texte.';
-          status.className = 'text-center text-xs font-semibold text-rose-400';
-          status.classList.remove('hidden');
+        if (chrono.remaining <= 0) chrono.remaining = chrono.preset;
+        chrono.running = true;
+        requestWakeLock();
+        playBeep(660, 0.08);
+        renderChrono();
+
+        chrono.intervalId = setInterval(() => {
+          if (!chrono.running) return;
+          if (chrono.remaining > 1) {
+            chrono.remaining -= 1;
+            if (chrono.remaining <= 3) playBeep(440, 0.08);
+            renderChrono();
+          } else {
+            chrono.remaining = 0;
+            chrono.running = false;
+            clearInterval(chrono.intervalId);
+            chrono.label = 'Terminé ! Bip de fin ✓';
+            releaseWakeLock();
+            playEndChord();
+            renderChrono();
+          }
+        }, 1000);
+      };
+
+      window.resetChrono = function () {
+        clearInterval(chrono.intervalId);
+        chrono.running = false;
+        chrono.remaining = chrono.preset;
+        chrono.label = `Chrono • Prêt (${chrono.preset}s)`;
+        releaseWakeLock();
+        renderChrono();
+      };
+
+      /* Courbe d'évolution haute résolution (<canvas>) */
+      function buildEvolutionSeries() {
+        const metric = state.evolutionMetric;
+        if (metric === 'prep') {
+          const dayNames = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+          let cum = 0;
+          const points = [];
+          for (let offset = -6; offset <= 0; offset++) {
+            const iso = getOffsetISO(offset);
+            const d = new Date(iso + 'T12:00:00');
+            const st = state.history[iso];
+            cum += st === 'done' ? 1 : st === 'joker' ? 0.5 : 0;
+            points.push({
+              xLabel: `${dayNames[d.getDay()]} ${d.getDate()}`,
+              value: cum,
+              detail: st === 'done'
+                ? `${dayNames[d.getDay()]} ${d.getDate()} : séance validée (+1)`
+                : st === 'joker'
+                  ? `${dayNames[d.getDay()]} ${d.getDate()} : joker actif (+0.5)`
+                  : `${dayNames[d.getDay()]} ${d.getDate()} : aucune séance`
+            });
+          }
+          return {
+            subtitle: 'Régularité prépa sur les 7 derniers jours',
+            badge: `${cum} ${plural(cum, 'pt', 'pts')} / 7j`,
+            points
+          };
+        }
+
+        const logs = state.matchLogs.length > 0
+          ? state.matchLogs
+          : [{ label: 'Aucun match', date: '', goals: 0, assists: 0 }];
+
+        let cumG = 0, cumA = 0;
+        const points = logs.map((entry, idx) => {
+          const g = Math.max(0, Number(entry.goals) || 0);
+          const a = Math.max(0, Number(entry.assists) || 0);
+          cumG += g;
+          cumA += a;
+          const mNum = idx + 1;
+          const dateTxt = entry.date ? ` (${formatShortDate(entry.date)})` : '';
+          if (metric === 'points') {
+            const add = g + a;
+            const total = cumG + cumA;
+            return {
+              xLabel: `M${mNum}`,
+              value: total,
+              detail: `${entry.label}${dateTxt} : +${add} ${plural(add, 'pt', 'pts')} (moy. ${(total / mNum).toFixed(2)}/m)`
+            };
+          }
+          return {
+            xLabel: `M${mNum}`,
+            value: cumG,
+            detail: `${entry.label}${dateTxt} : +${g} ${plural(g, 'but', 'buts')} (moy. ${(cumG / mNum).toFixed(2)}/m)`
+          };
+        });
+
+        const lastVal = points[points.length - 1].value;
+        return {
+          subtitle: metric === 'points' ? 'Points (buts + passes) cumulés par match' : 'Buts cumulés par match',
+          badge: metric === 'points'
+            ? `${lastVal} ${plural(lastVal, 'pt', 'pts')}`
+            : `${lastVal} ${plural(lastVal, 'but', 'buts')}`,
+          points
+        };
+      }
+
+      function drawEvolutionChart() {
+        const canvas = document.getElementById('evolution-canvas');
+        if (!canvas) return;
+        const series = buildEvolutionSeries();
+        document.getElementById('evo-subtitle').textContent = series.subtitle;
+        document.getElementById('evo-badge').textContent = series.badge;
+
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(260, Math.round(rect.width || canvas.parentElement.clientWidth - 16 || 320));
+        const h = 220;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = '#08090c';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 32, padR = 16, padT = 18, padB = 28;
+        const plotW = Math.max(40, w - padL - padR);
+        const plotH = Math.max(40, h - padT - padB);
+        const pts = series.points;
+        const maxVal = Math.max(1, Math.ceil(Math.max(...pts.map(p => p.value), 1) * 1.15));
+
+        ctx.font = 'bold 10px -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const ratio = i / 4;
+          const y = padT + plotH - ratio * plotH;
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+          ctx.fillStyle = '#8b93a7';
+          ctx.fillText(String(Math.round(ratio * maxVal)), padL - 7, y);
+        }
+
+        const coords = pts.map((p, idx) => ({
+          x: pts.length === 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW,
+          y: padT + plotH - (p.value / maxVal) * plotH,
+          ...p
+        }));
+
+        if (coords.length > 0) {
+          const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+          grad.addColorStop(0, 'rgba(255, 107, 0, 0.36)');
+          grad.addColorStop(1, 'rgba(255, 107, 0, 0)');
+          ctx.beginPath();
+          ctx.moveTo(coords[0].x, padT + plotH);
+          coords.forEach((c, i) => {
+            if (i === 0) ctx.lineTo(c.x, c.y);
+            else {
+              const prev = coords[i - 1];
+              const midX = (prev.x + c.x) / 2;
+              ctx.bezierCurveTo(midX, prev.y, midX, c.y, c.x, c.y);
+            }
+          });
+          ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.strokeStyle = '#ff6b00';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          coords.forEach((c, i) => {
+            if (i === 0) ctx.moveTo(c.x, c.y);
+            else {
+              const prev = coords[i - 1];
+              const midX = (prev.x + c.x) / 2;
+              ctx.bezierCurveTo(midX, prev.y, midX, c.y, c.x, c.y);
+            }
+          });
+          ctx.stroke();
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        coords.forEach((c, idx) => {
+          const active = selectedEvoIndex === idx;
+          if (active) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = active ? '#ffffff' : '#ff6b00';
+          ctx.beginPath(); ctx.arc(c.x, c.y, active ? 5.2 : 4, 0, Math.PI * 2); ctx.fill();
+
+          if (coords.length <= 7 || idx === 0 || idx === coords.length - 1 || idx % 2 === 0) {
+            ctx.fillStyle = active ? '#ffffff' : '#8b93a7';
+            ctx.fillText(c.xLabel, c.x, padT + plotH + 8);
+          }
+        });
+
+        canvas._coords = coords;
+        ctx.restore();
+
+        const target = selectedEvoIndex !== null && coords[selectedEvoIndex]
+          ? coords[selectedEvoIndex]
+          : coords[coords.length - 1];
+        if (target) {
+          document.getElementById('evo-readout-detail').textContent = target.detail;
+          document.getElementById('evo-readout-value').textContent = `Cumul : ${target.value}`;
         }
       }
-    }
 
-    function openResetConfirmModal() {
-      document.getElementById('reset-confirm-modal').classList.remove('hidden');
-    }
+      function bindEvolutionTouch() {
+        const canvas = document.getElementById('evolution-canvas');
+        if (!canvas || canvas._bound) return;
+        canvas._bound = true;
 
-    function closeResetConfirmModal() {
-      document.getElementById('reset-confirm-modal').classList.add('hidden');
-    }
+        function handlePick(clientX, clientY) {
+          const coords = canvas._coords;
+          if (!coords || !coords.length) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+          let best = 0, bestDist = Infinity;
+          coords.forEach((c, idx) => {
+            const d = Math.hypot(c.x - x, c.y - y);
+            if (d < bestDist) { bestDist = d; best = idx; }
+          });
+          selectedEvoIndex = best;
+          drawEvolutionChart();
+        }
 
-    function confirmFullReset() {
-      appState = getDefaultState();
-      saveState();
-      closeResetConfirmModal();
-      bootApp();
-    }
+        canvas.addEventListener('click', (e) => handlePick(e.clientX, e.clientY));
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) handlePick(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+      }
 
-    /*************************************************************************
-     * 7. DÉTECTION PWA & GUIDE D'INSTALLATION IPHONE 17 PRO
-     *************************************************************************/
-    function isRunningStandalone() {
-      return Boolean(
-        window.navigator.standalone === true ||
-        window.matchMedia('(display-mode: standalone)').matches
-      );
-    }
+      /* Profil & Stats */
+      function renderProfile() {
+        renderHeader();
+        const s = state.stats, p = state.profile;
+        const matches = Math.max(0, Number(s.matches) || 0);
+        const goals = Math.max(0, Number(s.goals) || 0);
+        const assists = Math.max(0, Number(s.assists) || 0);
+        const steals = Math.max(0, Number(s.steals) || 0);
 
-    function updateInstallStatusUI() {
-      const standalone = isRunningStandalone();
-      const banner = document.getElementById('ios-install-banner');
-      const profileBadge = document.getElementById('pwa-status-badge');
-      const modalPill = document.getElementById('install-modal-status-pill');
-      const headerInstallLabel = document.getElementById('header-install-label');
+        document.getElementById('kpi-avg-goals').textContent = matches > 0 ? (goals / matches).toFixed(2) : '0.00';
+        document.getElementById('kpi-avg-assists').textContent = matches > 0 ? (assists / matches).toFixed(2) : '0.00';
+        document.getElementById('kpi-total-pts').textContent = goals + assists;
 
-      if (banner) {
-        if (!standalone && !appState.installBannerDismissed) {
-          banner.classList.remove('hidden');
+        document.getElementById('stat-matches').value = matches;
+        document.getElementById('stat-goals').value = goals;
+        document.getElementById('stat-assists').value = assists;
+        document.getElementById('stat-steals').value = steals;
+
+        document.getElementById('cfg-name').value = p.name || '';
+        document.getElementById('cfg-club').value = p.club || '';
+        document.getElementById('cfg-category').value = p.category || '';
+        document.getElementById('cfg-position').value = p.position || '';
+
+        ['goals', 'points', 'prep'].forEach(m => {
+          document.getElementById(`evo-tab-${m}`).classList.toggle('active', state.evolutionMetric === m);
+        });
+
+        const logCount = state.matchLogs.length;
+        document.getElementById('match-log-count').textContent = `${logCount} ${plural(logCount, 'match enregistré', 'matchs enregistrés')}`;
+
+        const logList = document.getElementById('match-log-list');
+        logList.innerHTML = '';
+        state.matchLogs.slice().reverse().forEach(entry => {
+          const g = Number(entry.goals) || 0;
+          const a = Number(entry.assists) || 0;
+          const dateTxt = entry.date ? ` • ${formatShortDate(entry.date)}` : '';
+          const row = document.createElement('div');
+          row.className = 'match-row';
+          row.innerHTML = `
+            <div class="match-row-info">
+              <span class="match-row-name">${entry.label}${dateTxt}</span>
+              <span class="match-row-stats">${g} ${plural(g, 'but', 'buts')} • ${a} ${plural(a, 'passe', 'passes')}</span>
+            </div>
+            <button type="button" class="del-btn" onclick="deleteMatchLog('${entry.id}')">Suppr.</button>
+          `;
+          logList.appendChild(row);
+        });
+
+        bindEvolutionTouch();
+        drawEvolutionChart();
+      }
+
+      window.setEvolutionMetric = function (metric) {
+        state.evolutionMetric = metric;
+        selectedEvoIndex = null;
+        saveState();
+        renderProfile();
+      };
+
+      window.addMatchLog = function () {
+        const oppEl = document.getElementById('log-opponent');
+        const gEl = document.getElementById('log-goals');
+        const aEl = document.getElementById('log-assists');
+        const opp = (oppEl.value || '').trim() || `Adversaire ${state.matchLogs.length + 1}`;
+        const g = Math.max(0, parseInt(gEl.value, 10) || 0);
+        const a = Math.max(0, parseInt(aEl.value, 10) || 0);
+
+        state.matchLogs.push({
+          id: 'm-' + Date.now(),
+          date: getTodayISO(),
+          label: `M${state.matchLogs.length + 1} • ${opp}`,
+          goals: g,
+          assists: a
+        });
+        state.stats.matches = Math.max(Number(state.stats.matches) || 0, state.matchLogs.length);
+        state.stats.goals = (Number(state.stats.goals) || 0) + g;
+        state.stats.assists = (Number(state.stats.assists) || 0) + a;
+
+        oppEl.value = '';
+        gEl.value = '';
+        aEl.value = '';
+        selectedEvoIndex = null;
+        saveState();
+        playBeep(660, 0.09);
+        renderProfile();
+      };
+
+      window.deleteMatchLog = function (id) {
+        const idx = state.matchLogs.findIndex(item => item.id === id);
+        if (idx === -1) return;
+        const removed = state.matchLogs[idx];
+        state.matchLogs.splice(idx, 1);
+        state.stats.goals = Math.max(0, (Number(state.stats.goals) || 0) - (Number(removed.goals) || 0));
+        state.stats.assists = Math.max(0, (Number(state.stats.assists) || 0) - (Number(removed.assists) || 0));
+        state.stats.matches = Math.max(state.matchLogs.length, Math.max(0, (Number(state.stats.matches) || 0) - 1));
+        selectedEvoIndex = null;
+        saveState();
+        renderProfile();
+      };
+
+      window.adjustStat = function (field, delta) {
+        state.stats[field] = Math.max(0, (Number(state.stats[field]) || 0) + delta);
+        saveState();
+        playBeep(delta > 0 ? 600 : 420, 0.05);
+        renderProfile();
+      };
+
+      window.setStatDirect = function (field, raw) {
+        state.stats[field] = Math.max(0, parseInt(raw, 10) || 0);
+        saveState();
+        renderProfile();
+      };
+
+      window.saveProfileConfig = function () {
+        state.profile.name = (document.getElementById('cfg-name').value || '').trim() || 'Joueur';
+        state.profile.club = (document.getElementById('cfg-club').value || '').trim() || 'Mon Club';
+        state.profile.category = (document.getElementById('cfg-category').value || '').trim() || 'U18 / Seniors';
+        state.profile.position = (document.getElementById('cfg-position').value || '').trim() || 'Arrière / Ailier / Demi-centre';
+        saveState();
+        playBeep(700, 0.09);
+        renderHeader();
+      };
+
+      window.exportData = function () {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hb-prep-backup-${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      };
+
+      window.triggerImport = function () {
+        document.getElementById('import-file-input').click();
+      };
+
+      window.importData = function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(String(e.target.result));
+            if (parsed && typeof parsed === 'object') {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+              loadState();
+              renderTraining();
+              renderProfile();
+              playEndChord();
+            }
+          } catch (_) {
+            showJokerFeedback('Fichier JSON invalide.');
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      };
+
+      /* Modales */
+      window.openIosModal = function () {
+        document.getElementById('ios-modal').classList.add('open');
+      };
+
+      window.closeIosModal = function () {
+        document.getElementById('ios-modal').classList.remove('open');
+      };
+
+      window.openResetModal = function () {
+        document.getElementById('reset-modal').classList.add('open');
+      };
+
+      window.closeResetModal = function () {
+        document.getElementById('reset-modal').classList.remove('open');
+      };
+
+      window.confirmResetAllData = function () {
+        localStorage.removeItem(STORAGE_KEY);
+        state = getDefaultState();
+        selectedEvoIndex = null;
+        saveState();
+        closeResetModal();
+        renderTraining();
+        renderProfile();
+      };
+
+      window.switchTab = function (tab) {
+        activeTab = tab;
+        const isTraining = tab === 'training';
+        document.getElementById('tab-training').classList.toggle('active', isTraining);
+        document.getElementById('tab-profile').classList.toggle('active', !isTraining);
+        document.getElementById('nav-training').classList.toggle('active', isTraining);
+        document.getElementById('nav-profile').classList.toggle('active', !isTraining);
+        document.getElementById('chrono-dock').classList.toggle('hidden', !isTraining);
+
+        if (isTraining) {
+          renderTraining();
         } else {
-          banner.classList.add('hidden');
+          renderProfile();
         }
-      }
+      };
 
-      if (headerInstallLabel) {
-        headerInstallLabel.textContent = standalone ? 'Plein écran' : 'App iOS';
-      }
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        checkStandaloneBanner();
+        renderChrono();
+        renderTraining();
+        renderProfile();
+        switchTab('training');
 
-      if (profileBadge) {
-        if (standalone) {
-          profileBadge.textContent = 'Installée ✓';
-          profileBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-        } else {
-          profileBadge.textContent = 'Mode Safari';
-          profileBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-courtOrange/15 text-courtOrange border border-courtOrange/30';
-        }
-      }
-
-      if (modalPill) {
-        if (standalone) {
-          modalPill.textContent = 'App Plein Écran Installée ✓';
-          modalPill.className = 'text-xs font-extrabold text-emerald-400';
-        } else {
-          modalPill.textContent = 'Navigateur Safari (Non installée)';
-          modalPill.className = 'text-xs font-extrabold text-courtOrange';
-        }
-      }
-    }
-
-    function dismissInstallBanner() {
-      appState.installBannerDismissed = true;
-      saveState();
-      const banner = document.getElementById('ios-install-banner');
-      if (banner) banner.classList.add('hidden');
-    }
-
-    function openInstallGuideModal() {
-      updateInstallStatusUI();
-      document.getElementById('install-guide-modal').classList.remove('hidden');
-    }
-
-    function closeInstallGuideModal() {
-      document.getElementById('install-guide-modal').classList.add('hidden');
-    }
-
-    /*************************************************************************
-     * 8. INITIALISATION DIRECTE SUR LE TABLEAU DE BORD
-     *************************************************************************/
-    function bootApp() {
-      loadState();
-      updateDynamicHeader();
-      updateInstallStatusUI();
-      updateDockTimerUI();
-      switchMainTab(activeMainTab);
-    }
-
-    window.addEventListener('DOMContentLoaded', bootApp);
+        window.addEventListener('resize', function () {
+          if (activeTab === 'profile') drawEvolutionChart();
+        });
+      });
+    })();
   </script>
 </body>
 </html>
