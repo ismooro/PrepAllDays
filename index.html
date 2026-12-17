@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#000000" />
   <title>HB Prep</title>
 
-  <!-- Icônes et Manifeste PWA générés en PNG haute résolution au chargement (compatible iOS Safari & Android) -->
+  <!-- Icônes et Manifeste PWA générés dynamiquement en PNG haute résolution -->
   <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="favicon-link" rel="icon" type="image/png" sizes="32x32" href="" />
   <link id="manifest-link" rel="manifest" href="" />
@@ -17,7 +17,8 @@
   <script>
     /* Génération immédiate du logo HB Prep en PNG (offscreen canvas) pour l'écran d'accueil iOS/Android */
     (function () {
-      function renderLogoPng(size, rounded) {
+      function renderLogoPng(size, rounded, accentHex) {
+        const accent = accentHex || '#ff6b00';
         const c = document.createElement('canvas');
         c.width = size;
         c.height = size;
@@ -41,50 +42,38 @@
           ctx.clip();
         }
 
-        // Fond OLED sombre #0b0b0d
         ctx.fillStyle = '#0b0b0d';
         ctx.fillRect(0, 0, size, size);
 
-        // Halo radial orange #ff6b00
         const glow = ctx.createRadialGradient(size * 0.5, size * 0.34, 16 * s, size * 0.5, size * 0.42, 260 * s);
-        glow.addColorStop(0, 'rgba(255, 107, 0, 0.38)');
-        glow.addColorStop(0.55, 'rgba(255, 107, 0, 0.08)');
+        glow.addColorStop(0, accent + '66');
+        glow.addColorStop(0.55, accent + '16');
         glow.addColorStop(1, 'rgba(11, 11, 13, 0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, size, size);
 
-        // Bordure géométrique subtile
-        ctx.strokeStyle = 'rgba(255, 107, 0, 0.35)';
+        ctx.strokeStyle = accent + '59';
         ctx.lineWidth = 8 * s;
         ctx.strokeRect(18 * s, 18 * s, size - 36 * s, size - 36 * s);
 
-        // Arc de trajectoire dynamique
-        ctx.strokeStyle = '#ff6b00';
+        ctx.strokeStyle = accent;
         ctx.lineWidth = 22 * s;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.arc(256 * s, 212 * s, 134 * s, Math.PI * 1.08, Math.PI * 1.92);
         ctx.stroke();
 
-        // Point de vitesse en bout de trajectoire
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.arc(384 * s, 178 * s, 16 * s, 0, Math.PI * 2);
         ctx.fill();
 
-        // Ballon de handball stylisé
-        const ballX = 256 * s;
-        const ballY = 186 * s;
-        const ballR = 68 * s;
-        const ballGrad = ctx.createLinearGradient(ballX - ballR, ballY - ballR, ballX + ballR, ballY + ballR);
-        ballGrad.addColorStop(0, '#ff8c33');
-        ballGrad.addColorStop(1, '#ea580c');
-        ctx.fillStyle = ballGrad;
+        const ballX = 256 * s, ballY = 186 * s, ballR = 68 * s;
+        ctx.fillStyle = accent;
         ctx.beginPath();
         ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
         ctx.fill();
 
-        // Coutures géométriques du ballon
         ctx.strokeStyle = 'rgba(11, 11, 13, 0.85)';
         ctx.lineWidth = 10 * s;
         ctx.beginPath();
@@ -94,26 +83,26 @@
         ctx.arc(ballX + 38 * s, ballY, 56 * s, Math.PI - 0.85, Math.PI + 0.85);
         ctx.stroke();
 
-        // Monogramme HB net
         ctx.fillStyle = '#ffffff';
         ctx.font = `900 ${Math.round(142 * s)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('HB', size / 2, 368 * s);
 
-        // Sous-ligne d'accent
-        ctx.fillStyle = '#ff6b00';
+        ctx.fillStyle = accent;
         ctx.fillRect(192 * s, 434 * s, 128 * s, 12 * s);
 
         ctx.restore();
         return c.toDataURL('image/png');
       }
 
+      window.__HB_RENDER_LOGO__ = renderLogoPng;
+
       try {
-        const icon180 = renderLogoPng(180, false);
-        const icon32 = renderLogoPng(32, true);
-        const icon192 = renderLogoPng(192, false);
-        const icon512 = renderLogoPng(512, false);
+        const icon180 = renderLogoPng(180, false, '#ff6b00');
+        const icon32 = renderLogoPng(32, true, '#ff6b00');
+        const icon192 = renderLogoPng(192, false, '#ff6b00');
+        const icon512 = renderLogoPng(512, false, '#ff6b00');
 
         const appleLink = document.getElementById('apple-touch-icon-link');
         if (appleLink) appleLink.href = icon180;
@@ -143,20 +132,23 @@
   <style>
     :root {
       --bg: #000000;
-      --surface: #0f1116;
-      --surface-2: #171a22;
-      --border: #242936;
+      --surface: #111114;
+      --surface-2: #181a21;
+      --border: #252834;
       --accent: #ff6b00;
       --accent-soft: rgba(255, 107, 0, 0.16);
       --accent-border: rgba(255, 107, 0, 0.45);
-      --blue: #38bdf8;
-      --blue-soft: rgba(56, 189, 248, 0.15);
+      --secondary: #06b6d4;
+      --secondary-soft: rgba(6, 182, 212, 0.16);
+      --secondary-border: rgba(6, 182, 212, 0.4);
+      --trunk: #e4e4e7;
+      --joint: #facc15;
       --green: #34d399;
       --green-soft: rgba(52, 211, 153, 0.15);
       --red: #f87171;
       --red-soft: rgba(248, 113, 113, 0.14);
       --text: #f5f7fa;
-      --text-muted: #8b93a7;
+      --text-muted: #9097a8;
       --radius-lg: 20px;
       --radius-md: 14px;
       --safe-top: env(safe-area-inset-top, 0px);
@@ -217,14 +209,14 @@
       padding: calc(12px + var(--safe-top)) 14px 0 14px;
     }
 
-    /* Bannière discrète d'installation PWA */
+    /* Bannière d'installation */
     .install-banner {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--blue-soft);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--secondary-soft);
+      border: 1px solid var(--secondary-border);
       border-radius: 14px;
       padding: 9px 12px;
       margin-bottom: 10px;
@@ -242,7 +234,7 @@
     }
 
     .install-banner-text strong {
-      color: var(--blue);
+      color: var(--secondary);
     }
 
     .install-banner-actions {
@@ -253,7 +245,7 @@
     }
 
     .banner-btn {
-      background: var(--blue);
+      background: var(--secondary);
       color: #000000;
       border-radius: 8px;
       padding: 5px 9px;
@@ -299,7 +291,6 @@
       border-radius: 9px;
       flex-shrink: 0;
       display: block;
-      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25);
     }
 
     .brand-title {
@@ -307,68 +298,6 @@
       font-weight: 900;
       letter-spacing: 0.04em;
       color: var(--text);
-    }
-
-    .home-preview-box {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: #08090c;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-    }
-
-    .home-preview-icon-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .home-preview-svg {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      box-shadow: 0 8px 20px rgba(255, 107, 0, 0.28);
-      display: block;
-    }
-
-    .home-preview-caption {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--text);
-      letter-spacing: 0.01em;
-    }
-
-    .home-preview-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .home-preview-desc strong {
-      color: var(--text);
-      display: block;
-      margin-bottom: 2px;
-      font-size: 12.5px;
-    }
-
-    .brand-title {
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      color: var(--text);
-    }
-
-    .brand-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
     }
 
     .header-sub {
@@ -388,26 +317,38 @@
       flex-shrink: 0;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .pts-badge {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 4px 9px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--accent);
       white-space: nowrap;
     }
 
-    .ios-btn {
-      background: var(--blue-soft);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      color: var(--blue);
+    .chip-btn {
+      background: var(--secondary-soft);
+      border: 1px solid var(--secondary-border);
+      color: var(--secondary);
       border-radius: 10px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
+    }
+
+    .chip-btn.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
     /* Onglets */
@@ -455,13 +396,12 @@
       width: 48px;
       height: 48px;
       border-radius: 15px;
-      background: linear-gradient(135deg, #ff6b00, #ea580c);
+      background: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 24px;
       flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(255, 107, 0, 0.28);
     }
 
     .streak-count-row {
@@ -512,14 +452,14 @@
     .joker-progress-track {
       width: 100%;
       height: 6px;
-      background: #1b202c;
+      background: #1d202b;
       border-radius: 999px;
       overflow: hidden;
     }
 
     .joker-progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--blue), #7dd3fc);
+      background: var(--secondary);
       width: 0%;
       border-radius: 999px;
     }
@@ -539,16 +479,16 @@
       padding: 5px 10px;
       font-size: 12px;
       font-weight: 800;
-      color: var(--blue);
+      color: var(--secondary);
       display: flex;
       align-items: center;
       gap: 5px;
     }
 
     .use-joker-btn {
-      background: var(--blue-soft);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      color: var(--blue);
+      background: var(--secondary-soft);
+      border: 1px solid var(--secondary-border);
+      color: var(--secondary);
       border-radius: 10px;
       padding: 5px 9px;
       font-size: 11px;
@@ -560,9 +500,9 @@
       margin-top: 10px;
       padding: 8px 11px;
       border-radius: 10px;
-      background: var(--blue-soft);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--blue);
+      background: var(--secondary-soft);
+      border: 1px solid var(--secondary-border);
+      color: var(--secondary);
       font-size: 12px;
       font-weight: 700;
       display: none;
@@ -582,7 +522,7 @@
     }
 
     .day-cell {
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 2px;
@@ -602,9 +542,9 @@
     }
 
     .day-cell.joker {
-      background: var(--blue-soft);
-      border-color: var(--blue);
-      color: var(--blue);
+      background: var(--secondary-soft);
+      border-color: var(--secondary);
+      color: var(--secondary);
     }
 
     .day-cell.today {
@@ -626,7 +566,7 @@
     }
 
     .cycle-btn {
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 9px 6px;
@@ -778,7 +718,7 @@
       width: 28px;
       height: 28px;
       border-radius: 9px;
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.45);
       border: 1.5px solid #383f50;
       display: flex;
       align-items: center;
@@ -801,7 +741,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--blue);
+      color: var(--secondary);
       display: block;
     }
 
@@ -838,45 +778,68 @@
       flex-shrink: 0;
     }
 
-    /* Lecteur vidéo YouTube responsive 16:9 */
-    .video-frame {
-      position: relative;
+    /* Schéma anatomique statique haute résolution */
+    .schema-frame {
       width: 100%;
-      padding-top: 56.25%;
-      background: #08090c;
+      background: #07080b;
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
       margin-bottom: 8px;
     }
 
-    .video-frame iframe {
-      position: absolute;
-      inset: 0;
+    canvas.schema-canvas {
       width: 100%;
-      height: 100%;
-      border: 0;
+      height: 170px;
       display: block;
     }
 
-    .video-link-row {
+    /* Mini-légende visuelle couleur */
+    .color-legend {
       display: flex;
-      justify-content: flex-end;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       margin-bottom: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
-    .yt-search-link {
+    .legend-item {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--blue);
-      text-decoration: none;
-      background: var(--blue-soft);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 8px;
-      padding: 4px 9px;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Description structurée */
+    .desc-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--text-muted);
+    }
+
+    .desc-box strong {
+      color: var(--text);
     }
 
     /* Badges articulations sollicitées */
@@ -885,7 +848,6 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      margin-bottom: 8px;
     }
 
     .joints-prefix {
@@ -901,9 +863,9 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: #ffab6b;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: var(--joint);
       font-size: 10.5px;
       font-weight: 700;
       border-radius: 999px;
@@ -914,21 +876,14 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 6px var(--accent);
-    }
-
-    .exercise-cue {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
+      background: var(--joint);
     }
 
     .primary-btn {
       width: 100%;
       padding: 15px 16px;
       border-radius: 16px;
-      background: linear-gradient(135deg, #ff6b00, #f97316);
+      background: var(--accent);
       color: #000000;
       font-size: 14px;
       font-weight: 900;
@@ -937,14 +892,12 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 8px 22px rgba(255, 107, 0, 0.28);
     }
 
     .primary-btn.validated {
       background: var(--green-soft);
       border: 1px solid var(--green);
       color: var(--green);
-      box-shadow: none;
     }
 
     /* Chronomètre fixe */
@@ -964,9 +917,7 @@
     }
 
     .chrono-inner {
-      background: rgba(15, 17, 22, 0.96);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 10px 12px;
@@ -1017,7 +968,7 @@
     }
 
     .chrono-start.running {
-      background: var(--blue);
+      background: var(--secondary);
     }
 
     .chrono-reset {
@@ -1052,7 +1003,7 @@
     }
 
     .preset-btn {
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 5px 0;
@@ -1077,9 +1028,7 @@
       max-width: 480px;
       height: calc(var(--nav-height) + var(--safe-bottom));
       padding: 6px 18px calc(8px + var(--safe-bottom)) 18px;
-      background: rgba(0, 0, 0, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--bg);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1130,7 +1079,7 @@
     }
 
     .kpi-box {
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 10px 6px;
@@ -1158,7 +1107,7 @@
     }
 
     .canvas-frame {
-      background: #08090c;
+      background: #07080b;
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 8px;
@@ -1169,7 +1118,7 @@
       width: 100%;
       height: 220px;
       display: block;
-      background: #08090c;
+      background: #07080b;
       border-radius: 10px;
     }
 
@@ -1177,7 +1126,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 4px;
@@ -1232,7 +1181,7 @@
 
     .text-input, .num-input {
       width: 100%;
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.4);
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 10px 11px;
@@ -1272,7 +1221,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 8px 10px;
@@ -1328,7 +1277,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px 10px;
@@ -1399,7 +1348,7 @@
       font-weight: 800;
     }
 
-    /* Modales (Guide iOS + Confirmation Reset) */
+    /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1420,6 +1369,8 @@
     .modal-card {
       width: 100%;
       max-width: 400px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -1444,12 +1395,140 @@
       color: var(--text);
     }
 
+    /* Personnalisation du thème */
+    .theme-presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .preset-theme-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .preset-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .preset-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .color-row-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .color-row-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    input[type="color"].color-picker {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 44px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    input[type="color"].color-picker::-webkit-color-swatch-wrapper {
+      padding: 2px;
+    }
+
+    input[type="color"].color-picker::-webkit-color-swatch {
+      border: none;
+      border-radius: 5px;
+    }
+
+    /* Guide iOS */
+    .home-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .home-preview-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .home-preview-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: block;
+    }
+
+    .home-preview-caption {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .home-preview-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .home-preview-desc strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12.5px;
+    }
+
     .step-item {
       display: flex;
       align-items: flex-start;
       gap: 10px;
       padding: 10px;
-      background: #08090c;
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
       border-radius: 12px;
       margin-bottom: 8px;
@@ -1511,34 +1590,17 @@
     <header class="header-card">
       <div class="header-left">
         <div class="brand-row">
-          <svg class="brand-logo-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="Logo HB Prep">
-            <defs>
-              <radialGradient id="hdrGlow" cx="50%" cy="34%" r="55%">
-                <stop offset="0%" stop-color="#ff6b00" stop-opacity="0.42" />
-                <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="hdrBall" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ff8c33" />
-                <stop offset="100%" stop-color="#ea580c" />
-              </linearGradient>
-            </defs>
-            <rect width="512" height="512" rx="112" fill="#0b0b0d" />
-            <rect width="512" height="512" rx="112" fill="url(#hdrGlow)" />
-            <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#ff6b00" stroke-opacity="0.35" stroke-width="10" />
-            <path d="M126 178 A134 134 0 0 1 384 178" fill="none" stroke="#ff6b00" stroke-width="24" stroke-linecap="round" />
-            <circle cx="384" cy="178" r="16" fill="#ffffff" />
-            <circle cx="256" cy="186" r="68" fill="url(#hdrBall)" />
-            <path d="M222 132 Q248 186 222 240 M290 132 Q264 186 290 240" fill="none" stroke="#0b0b0d" stroke-opacity="0.85" stroke-width="12" stroke-linecap="round" />
-            <text x="256" y="408" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="146" font-weight="900" fill="#ffffff">HB</text>
-            <rect x="192" y="434" width="128" height="12" rx="6" fill="#ff6b00" />
-          </svg>
+          <img id="header-logo-img" class="brand-logo-svg" src="" alt="HB Prep" />
           <h1 class="brand-title">HB PREP</h1>
         </div>
         <p class="header-sub" id="header-subtitle">Mon Club • U18 / Seniors • Arrière / Ailier / Demi-centre</p>
       </div>
       <div class="header-right">
         <div class="pts-badge" id="header-pts-badge">0 pt (B+P)</div>
-        <button class="ios-btn" type="button" onclick="openIosModal()">📲 App iOS</button>
+        <div class="header-actions">
+          <button class="chip-btn accent" type="button" onclick="openThemeModal()">🎨 Thème</button>
+          <button class="chip-btn" type="button" onclick="openIosModal()">📲 iOS</button>
+        </div>
       </div>
     </header>
 
@@ -1588,7 +1650,7 @@
         <div class="cycle-grid">
           <button type="button" class="cycle-btn active" id="cycle-btn-0" onclick="selectCycleDay(0)">
             <span class="cycle-btn-title">Jour A</span>
-            <span class="cycle-btn-sub">Épaules / Tronc</span>
+            <span class="cycle-btn-sub">Épaules / Thorax</span>
           </button>
           <button type="button" class="cycle-btn" id="cycle-btn-1" onclick="selectCycleDay(1)">
             <span class="cycle-btn-title">Jour B</span>
@@ -1603,7 +1665,7 @@
         <button type="button" class="match-toggle-btn" id="match-mode-btn" onclick="toggleMatchMode()">
           <div>
             <span class="match-toggle-title">Mode Jour de match / Récupération active (12 min)</span>
-            <span class="match-toggle-sub">Respiration, mobilité douce et étirements dynamiques légers.</span>
+            <span class="match-toggle-sub">Mobilité douce du dos, respiration et fléchisseurs de hanche.</span>
           </div>
           <div class="switch-track">
             <div class="switch-thumb"></div>
@@ -1615,14 +1677,14 @@
       <section class="card">
         <div class="session-header">
           <div>
-            <h2 class="session-title" id="session-title">Jour A — Épaules & Anti-rotation</h2>
-            <p class="session-sub" id="session-subtitle">Protège l’épaule de tir et stabilise le tronc sans fatigue.</p>
+            <h2 class="session-title" id="session-title">Jour A — Épaules, Thorax & Gainage anti-rotation</h2>
+            <p class="session-sub" id="session-subtitle">Protège l’épaule de tir et stabilise le tronc dans les contacts.</p>
           </div>
           <span class="duration-pill" id="session-duration">~24 min</span>
         </div>
       </section>
 
-      <!-- Liste des exercices avec lecteurs vidéo YouTube intégrés -->
+      <!-- Liste des exercices avec schémas anatomiques statiques -->
       <div id="exercises-list"></div>
 
       <!-- Bouton principal de validation -->
@@ -1635,7 +1697,6 @@
 
     <!-- ONGLET 2 : PROFIL & STATS -->
     <main id="tab-profile" class="tab-view">
-      <!-- Moyennes clés -->
       <section class="card">
         <h2 class="section-title">Statistiques & Moyennes</h2>
         <p class="section-sub">Calcul automatique en direct selon tes matchs et compteurs.</p>
@@ -1655,7 +1716,6 @@
         </div>
       </section>
 
-      <!-- Courbe d'évolution haute résolution -->
       <section class="card">
         <div class="session-header" style="margin-bottom: 4px;">
           <div>
@@ -1680,7 +1740,6 @@
         </div>
       </section>
 
-      <!-- Journal rapide des matchs -->
       <section class="card">
         <div class="session-header" style="margin-bottom: 2px;">
           <h2 class="section-title">Journal rapide des matchs</h2>
@@ -1695,7 +1754,6 @@
         <div id="match-log-list" class="match-log-list"></div>
       </section>
 
-      <!-- Compteurs tactiles -->
       <section class="card">
         <h2 class="section-title" style="margin-bottom: 10px;">Compteurs saison</h2>
 
@@ -1736,7 +1794,6 @@
         </div>
       </section>
 
-      <!-- Configuration du profil -->
       <section class="card">
         <h2 class="section-title" style="margin-bottom: 10px;">Configuration du profil</h2>
         <div class="field-group">
@@ -1758,16 +1815,16 @@
         <button type="button" class="secondary-btn" onclick="saveProfileConfig()">Enregistrer le profil</button>
       </section>
 
-      <!-- Sauvegarde & Guide iOS -->
       <section class="card">
-        <h2 class="section-title">Sauvegarde & Installation</h2>
-        <p class="section-sub">Exporte ou restaure toutes tes données en local (JSON).</p>
+        <h2 class="section-title">Apparence, Sauvegarde & Installation</h2>
+        <p class="section-sub">Personnalise les couleurs ou sauvegarde toutes tes données en local (JSON).</p>
+        <button type="button" class="secondary-btn" style="margin-top: 10px;" onclick="openThemeModal()">🎨 Personnaliser les couleurs</button>
         <div class="btn-row">
           <button type="button" class="outline-btn" onclick="exportData()">Exporter JSON</button>
           <button type="button" class="outline-btn" onclick="triggerImport()">Importer JSON</button>
         </div>
         <input id="import-file-input" type="file" accept=".json,application/json" style="display:none;" onchange="importData(event)" />
-        <button type="button" class="secondary-btn" style="margin-top: 8px;" onclick="openIosModal()">📲 Ouvrir le guide d'installation iPhone</button>
+        <button type="button" class="outline-btn" style="width:100%; margin-top: 8px;" onclick="openIosModal()">📲 Guide d'installation iPhone</button>
         <button type="button" class="danger-btn" onclick="openResetModal()">Réinitialiser toutes les données</button>
       </section>
 
@@ -1815,6 +1872,78 @@
     </button>
   </nav>
 
+  <!-- Modale Personnalisation des couleurs -->
+  <div class="modal-backdrop" id="theme-modal" onclick="if (event.target === this) closeThemeModal();">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="section-title">Personnaliser les couleurs</h3>
+          <p class="section-sub">Les changements s'appliquent en temps réel</p>
+        </div>
+        <button type="button" class="modal-close" onclick="closeThemeModal()">✕</button>
+      </div>
+
+      <span class="field-label">Préréglages rapides</span>
+      <div class="theme-presets">
+        <button type="button" class="preset-theme-btn" onclick="applyThemePreset('oled-orange')">
+          <span class="preset-dots"><span style="background:#ff6b00"></span><span style="background:#06b6d4"></span></span>
+          <span>OLED Orange</span>
+        </button>
+        <button type="button" class="preset-theme-btn" onclick="applyThemePreset('bleu-club')">
+          <span class="preset-dots"><span style="background:#3b82f6"></span><span style="background:#38bdf8"></span></span>
+          <span>Bleu Club</span>
+        </button>
+        <button type="button" class="preset-theme-btn" onclick="applyThemePreset('vert-terrain')">
+          <span class="preset-dots"><span style="background:#10b981"></span><span style="background:#f59e0b"></span></span>
+          <span>Vert Terrain</span>
+        </button>
+        <button type="button" class="preset-theme-btn" onclick="applyThemePreset('violet-nuit')">
+          <span class="preset-dots"><span style="background:#a855f7"></span><span style="background:#22d3ee"></span></span>
+          <span>Violet Nuit</span>
+        </button>
+        <button type="button" class="preset-theme-btn" style="grid-column: span 2;" onclick="applyThemePreset('rouge-feu')">
+          <span class="preset-dots"><span style="background:#ef4444"></span><span style="background:#fb923c"></span></span>
+          <span>Rouge Feu</span>
+        </button>
+      </div>
+
+      <span class="field-label">Couleurs personnalisées</span>
+      <div class="color-row">
+        <div>
+          <span class="color-row-label">Couleur principale / accent</span>
+          <span class="color-row-sub">Boutons, badges et bras sur les schémas</span>
+        </div>
+        <input type="color" id="pick-accent" class="color-picker" oninput="updateThemeColor('accent', this.value)" />
+      </div>
+      <div class="color-row">
+        <div>
+          <span class="color-row-label">Fond de l'application</span>
+          <span class="color-row-sub">Noir OLED #000000 par défaut</span>
+        </div>
+        <input type="color" id="pick-bg" class="color-picker" oninput="updateThemeColor('bg', this.value)" />
+      </div>
+      <div class="color-row">
+        <div>
+          <span class="color-row-label">Fond des cartes</span>
+          <span class="color-row-sub">Blocs exercices et statistiques</span>
+        </div>
+        <input type="color" id="pick-surface" class="color-picker" oninput="updateThemeColor('surface', this.value)" />
+      </div>
+      <div class="color-row">
+        <div>
+          <span class="color-row-label">Couleur secondaire / jambes</span>
+          <span class="color-row-sub">Jokers, guides et jambes sur les schémas</span>
+        </div>
+        <input type="color" id="pick-secondary" class="color-picker" oninput="updateThemeColor('secondary', this.value)" />
+      </div>
+
+      <div class="btn-row" style="margin-top: 12px;">
+        <button type="button" class="outline-btn" onclick="resetThemeColors()">Réinitialiser</button>
+        <button type="button" class="primary-btn" style="padding: 11px 10px;" onclick="closeThemeModal()">Terminer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modale Guide d'installation Safari iOS -->
   <div class="modal-backdrop" id="ios-modal" onclick="if (event.target === this) closeIosModal();">
     <div class="modal-card">
@@ -1827,32 +1956,28 @@
       </div>
       <div class="home-preview-box">
         <div class="home-preview-icon-wrap">
-          <svg class="home-preview-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="Aperçu icône HB Prep">
-            <defs>
-              <radialGradient id="mdlGlow" cx="50%" cy="34%" r="55%">
-                <stop offset="0%" stop-color="#ff6b00" stop-opacity="0.42" />
-                <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="mdlBall" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ff8c33" />
-                <stop offset="100%" stop-color="#ea580c" />
-              </linearGradient>
-            </defs>
-            <rect width="512" height="512" rx="112" fill="#0b0b0d" />
-            <rect width="512" height="512" rx="112" fill="url(#mdlGlow)" />
-            <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#ff6b00" stroke-opacity="0.35" stroke-width="10" />
-            <path d="M126 178 A134 134 0 0 1 384 178" fill="none" stroke="#ff6b00" stroke-width="24" stroke-linecap="round" />
-            <circle cx="384" cy="178" r="16" fill="#ffffff" />
-            <circle cx="256" cy="186" r="68" fill="url(#mdlBall)" />
-            <path d="M222 132 Q248 186 222 240 M290 132 Q264 186 290 240" fill="none" stroke="#0b0b0d" stroke-opacity="0.85" stroke-width="12" stroke-linecap="round" />
-            <text x="256" y="408" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="146" font-weight="900" fill="#ffffff">HB</text>
-            <rect x="192" y="434" width="128" height="12" rx="6" fill="#ff6b00" />
-          </svg>
+          <img id="modal-logo-img" class="home-preview-img" src="" alt="Aperçu icône HB Prep" />
           <span class="home-preview-caption">HB Prep</span>
         </div>
         <div class="home-preview-desc">
           <strong>Aperçu de ton icône</strong>
-          Voici l'icône qui s'affichera sur ton écran d'accueil iPhone ou Android après l'ajout.
+          Voici l'icône PNG qui s'affichera sur ton écran d'accueil iPhone ou Android après l'ajout.
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-text">Ouvre ce lien dans <strong>Safari</strong> sur ton iPhone.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          Appuie sur le bouton <strong>Partager</strong>
+          <span class="ios-svg-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </span>
+          <span>en bas de l'écran.</span>
         </div>
       </div>
       <div class="step-item">
@@ -1860,11 +1985,11 @@
         <div class="step-text">
           Sélectionne <strong>Sur l'écran d'accueil</strong>
           <span class="ios-svg-badge" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff6b00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/>
             </svg>
           </span>
-          <span>dans la liste d'actions.</span>
+          <span>dans la liste.</span>
         </div>
       </div>
       <div class="step-item">
@@ -1875,13 +2000,13 @@
     </div>
   </div>
 
-  <!-- Modale de confirmation de réinitialisation (sans confirm() natif) -->
+  <!-- Modale de confirmation de réinitialisation -->
   <div class="modal-backdrop" id="reset-modal" onclick="if (event.target === this) closeResetModal();">
     <div class="modal-card">
       <div class="modal-header">
         <div>
           <h3 class="section-title">Réinitialiser les données ?</h3>
-          <p class="section-sub">Streak, jokers, matchs, stats et profil seront effacés.</p>
+          <p class="section-sub">Streak, jokers, matchs, stats, profil et thème seront effacés.</p>
         </div>
         <button type="button" class="modal-close" onclick="closeResetModal()">✕</button>
       </div>
@@ -1896,8 +2021,36 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'hb_prep_universal_v1';
+      const STORAGE_KEY = 'hb_prep_universal_v2';
       const BANNER_DISMISSED_KEY = 'hb_prep_ios_banner_dismissed';
+
+      const DEFAULT_THEME = {
+        accent: '#ff6b00',
+        bg: '#000000',
+        surface: '#111114',
+        secondary: '#06b6d4'
+      };
+
+      const THEME_PRESETS = {
+        'oled-orange': { accent: '#ff6b00', bg: '#000000', surface: '#111114', secondary: '#06b6d4' },
+        'bleu-club':   { accent: '#3b82f6', bg: '#050814', surface: '#0f172a', secondary: '#38bdf8' },
+        'vert-terrain':{ accent: '#10b981', bg: '#040b08', surface: '#0d1a14', secondary: '#f59e0b' },
+        'violet-nuit': { accent: '#a855f7', bg: '#09040f', surface: '#150d21', secondary: '#22d3ee' },
+        'rouge-feu':   { accent: '#ef4444', bg: '#0c0404', surface: '#190d0d', secondary: '#fb923c' }
+      };
+
+      function hexToRgba(hex, alpha) {
+        const clean = (hex || '#ff6b00').replace('#', '');
+        const full = clean.length === 3
+          ? clean.split('').map(c => c + c).join('')
+          : clean;
+        const num = parseInt(full, 16);
+        if (Number.isNaN(num)) return `rgba(255, 107, 0, ${alpha})`;
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
 
       function getTodayISO() {
         const now = new Date();
@@ -1934,6 +2087,7 @@
           history: {},
           completedExercises: [],
           evolutionMetric: 'goals',
+          theme: { ...DEFAULT_THEME },
           profile: {
             name: 'Joueur',
             club: 'Mon Club',
@@ -1974,6 +2128,7 @@
             history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
             completedExercises: Array.isArray(parsed.completedExercises) ? parsed.completedExercises : [],
             evolutionMetric: ['goals', 'points', 'prep'].includes(parsed.evolutionMetric) ? parsed.evolutionMetric : 'goals',
+            theme: { ...DEFAULT_THEME, ...(parsed.theme || {}) },
             profile: { ...def.profile, ...(parsed.profile || {}) },
             stats: {
               matches: Math.max(0, Number(parsed.stats && parsed.stats.matches) || 0),
@@ -1993,6 +2148,61 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (_) {}
       }
+
+      function applyTheme(themeObj) {
+        const t = { ...DEFAULT_THEME, ...(themeObj || {}) };
+        state.theme = t;
+        const root = document.documentElement.style;
+        root.setProperty('--accent', t.accent);
+        root.setProperty('--accent-soft', hexToRgba(t.accent, 0.16));
+        root.setProperty('--accent-border', hexToRgba(t.accent, 0.45));
+        root.setProperty('--bg', t.bg);
+        root.setProperty('--surface', t.surface);
+        root.setProperty('--secondary', t.secondary);
+        root.setProperty('--secondary-soft', hexToRgba(t.secondary, 0.16));
+        root.setProperty('--secondary-border', hexToRgba(t.secondary, 0.42));
+
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', t.bg);
+
+        if (window.__HB_RENDER_LOGO__) {
+          const logoUrl = window.__HB_RENDER_LOGO__(180, true, t.accent);
+          const hdrImg = document.getElementById('header-logo-img');
+          const mdlImg = document.getElementById('modal-logo-img');
+          if (hdrImg) hdrImg.src = logoUrl;
+          if (mdlImg) mdlImg.src = logoUrl;
+        }
+
+        const pAcc = document.getElementById('pick-accent');
+        const pBg = document.getElementById('pick-bg');
+        const pSurf = document.getElementById('pick-surface');
+        const pSec = document.getElementById('pick-secondary');
+        if (pAcc) pAcc.value = t.accent;
+        if (pBg) pBg.value = t.bg;
+        if (pSurf) pSurf.value = t.surface;
+        if (pSec) pSec.value = t.secondary;
+
+        drawAllExerciseSchemas();
+        if (activeTab === 'profile') drawEvolutionChart();
+      }
+
+      window.updateThemeColor = function (key, value) {
+        state.theme[key] = value;
+        applyTheme(state.theme);
+        saveState();
+      };
+
+      window.applyThemePreset = function (presetId) {
+        const preset = THEME_PRESETS[presetId];
+        if (!preset) return;
+        applyTheme({ ...preset });
+        saveState();
+      };
+
+      window.resetThemeColors = function () {
+        applyTheme({ ...DEFAULT_THEME });
+        saveState();
+      };
 
       /* Web Audio API & Wake Lock */
       function ensureAudio() {
@@ -2046,14 +2256,12 @@
         } catch (_) {}
       }
 
-      /* Détection mode standalone iOS */
       function checkStandaloneBanner() {
         const isStandalone = window.navigator.standalone === true ||
           (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
         let dismissed = false;
         try { dismissed = localStorage.getItem(BANNER_DISMISSED_KEY) === '1'; } catch (_) {}
-        const banner = document.getElementById('install-banner');
-        banner.classList.toggle('show', !isStandalone && !dismissed);
+        document.getElementById('install-banner').classList.toggle('show', !isStandalone && !dismissed);
       }
 
       window.dismissInstallBanner = function () {
@@ -2061,57 +2269,61 @@
         try { localStorage.setItem(BANNER_DISMISSED_KEY, '1'); } catch (_) {}
       };
 
-      /* Programme quotidien universel (< 35 min, sans fatigue) */
+      /* Programme quotidien avec descriptions structurées */
       const PLANS = [
         {
           id: 'day-a',
-          title: 'Jour A — Épaules & Anti-rotation',
+          title: 'Jour A — Épaules, Thorax & Gainage anti-rotation',
           subtitle: 'Protège l’épaule de tir et stabilise le tronc dans les contacts.',
           duration: '~24 min',
           exercises: [
             {
               id: 'a1',
-              tag: 'Mobilité thoracique',
-              name: 'Mobilité thoracique (Open Book au sol)',
-              prescription: '2 séries × 40s par côté',
-              seconds: 40,
-              videoId: 'Iwr6y_4xW58',
-              searchQuery: 'open book thoracic mobility exercise',
-              joints: ['Épaules', 'Thorax', 'Hanches'],
-              cue: 'Genoux pliés à 90°, ouvre le bras supérieur en expirant pour rapprocher l’omoplate du sol.'
+              tag: 'Stabilité scapulaire',
+              name: 'Rotation externe d’épaule',
+              prescription: '2 séries × 12 répétitions par bras',
+              seconds: 45,
+              pose: 'ext_rotation',
+              joints: ['Épaules', 'Coudes', 'Thorax'],
+              start: 'Debout, dos droit, coude fléchi à 90° et collé contre les côtes.',
+              move: 'Ouvre lentement l’avant-bras vers l’extérieur sans décoller le coude ni tourner le buste.',
+              breath: 'Expire pendant l’ouverture, inspire en revenant en position initiale.'
             },
             {
               id: 'a2',
-              tag: 'Stabilité scapulaire',
-              name: 'Rotation externe des épaules',
-              prescription: '2 séries × 12 répétitions par bras',
-              seconds: 45,
-              videoId: '6u_8O0iT3s0',
-              searchQuery: 'shoulder external rotation exercise handball',
-              joints: ['Épaules', 'Coudes', 'Thorax'],
-              cue: 'Coude collé au corps à 90°, tourne lentement l’avant-bras vers l’extérieur sans cambrer.'
+              tag: 'Mobilité thoracique',
+              name: 'Ouverture thoracique (Open Book)',
+              prescription: '2 séries × 40s par côté',
+              seconds: 40,
+              pose: 'open_book',
+              joints: ['Épaules', 'Thorax', 'Hanches'],
+              start: 'Allongé sur le côté, genoux pliés à 90° l’un sur l’autre, bras tendus devant toi.',
+              move: 'Fais pivoter le bras supérieur en grand arc pour rapprocher l’omoplate du sol.',
+              breath: 'Expire profondément à chaque ouverture pour relâcher la cage thoracique.'
             },
             {
               id: 'a3',
               tag: 'Gainage anti-rotation',
-              name: 'Pallof Press / Gainage anti-rotation',
-              prescription: '3 séries × 40s • Repos 20s',
-              seconds: 40,
-              videoId: 'AH_QZLm_0-s',
-              searchQuery: 'pallof press anti rotation core exercise',
-              joints: ['Épaules', 'Thorax', 'Lombaires', 'Hanches'],
-              cue: 'Garde le buste et le bassin parfaitement alignés en résistant à la torsion.'
+              name: 'Planche latérale',
+              prescription: '2 séries × 35s par côté',
+              seconds: 35,
+              pose: 'side_plank',
+              joints: ['Épaules', 'Thorax', 'Hanches', 'Chevilles'],
+              start: 'En appui sur l’avant-bras, coude aligné sous l’épaule, jambes tendues l’une sur l’autre.',
+              move: 'Décolle le bassin pour former une ligne parfaitement droite de la tête aux chevilles.',
+              breath: 'Respiration fluide et régulière sans bloquer la cage thoracique.'
             },
             {
               id: 'a4',
-              tag: 'Gainage profond',
-              name: 'Dead Bug contrôlé',
-              prescription: '3 séries × 45s • Repos 15s',
-              seconds: 45,
-              videoId: '4XLEnwUr1d8',
-              searchQuery: 'dead bug exercise proper form',
-              joints: ['Épaules', 'Lombaires', 'Hanches', 'Genoux'],
-              cue: 'Plaque fermement le bas du dos au tapis pendant toute l’extension bras/jambe opposés.'
+              tag: 'Gainage anti-rotation',
+              name: 'Pallof Press statique',
+              prescription: '3 séries × 40s • Repos 20s',
+              seconds: 40,
+              pose: 'pallof',
+              joints: ['Épaules', 'Thorax', 'Lombaires', 'Hanches'],
+              start: 'Debout de profil, pieds largeur épaules, genoux légèrement fléchis, mains devant le sternum.',
+              move: 'Tends les bras droit devant toi en résistant à toute rotation du buste et du bassin.',
+              breath: 'Expire doucement en tenant l’extension complète, épaules basses.'
             }
           ]
         },
@@ -2124,46 +2336,50 @@
             {
               id: 'b1',
               tag: 'Mobilité de hanche',
-              name: 'Ouverture de hanches 90/90',
+              name: 'Mobilité hanches 90/90',
               prescription: '2 séries × 45s par côté',
               seconds: 45,
-              videoId: 't_5P4hL5m5Q',
-              searchQuery: '90 90 hip mobility drill',
+              pose: 'hip_9090',
               joints: ['Hanches', 'Genoux', 'Lombaires'],
-              cue: 'Dos droit, bascule doucement le buste vers le tibia avant puis change de côté.'
+              start: 'Assis au sol, les deux jambes pliées à 90° (une devant, une sur le côté).',
+              move: 'Redresse le dos puis penche doucement le buste vers le tibia avant sans arrondir.',
+              breath: 'Inspire en grandissant le dos, expire pour gagner quelques degrés.'
             },
             {
               id: 'b2',
               tag: 'Mobilité de cheville',
-              name: 'Mobilité cheville au mur (knee to wall)',
+              name: 'Mobilité cheville genou-mur',
               prescription: '2 séries × 40s par pied',
               seconds: 40,
-              videoId: 'IikP_teeLkI',
-              searchQuery: 'knee to wall ankle mobility drill',
+              pose: 'ankle_wall',
               joints: ['Chevilles', 'Genoux', 'Hanches'],
-              cue: 'Avance le genou vers le mur sans jamais décoller le talon du sol.'
+              start: 'Un genou au sol face à un mur, pied avant posé bien à plat à une main du mur.',
+              move: 'Avance le genou vers l’avant en gardant impérativement le talon collé au sol.',
+              breath: 'Respiration calme, maintien fluide en fin d’amplitude.'
             },
             {
               id: 'b3',
-              tag: 'Gainage dynamique',
-              name: 'Planche dynamique / Mountain climbers lents',
-              prescription: '3 séries × 40s • Repos 20s',
-              seconds: 40,
-              videoId: 'nmwgirgXLYM',
-              searchQuery: 'slow controlled mountain climbers exercise',
-              joints: ['Épaules', 'Lombaires', 'Hanches', 'Genoux'],
-              cue: 'Ramène le genou vers la poitrine sans à-coups en gardant le bassin bas et stable.'
+              tag: 'Mobilité globale',
+              name: 'Fente dynamique avec rotation',
+              prescription: '2 séries × 8 répétitions par côté',
+              seconds: 45,
+              pose: 'lunge_twist',
+              joints: ['Hanches', 'Genoux', 'Chevilles', 'Thorax'],
+              start: 'Grande fente avant, main opposée posée à plat au sol à côté du pied avant.',
+              move: 'Tourne le buste vers le genou avant et tends le bras libre vers le plafond.',
+              breath: 'Expire pendant la rotation vers le haut, inspire en revenant.'
             },
             {
               id: 'b4',
-              tag: 'Gainage latéral',
-              name: 'Gainage latéral sur avant-bras',
-              prescription: '2 séries × 30s par côté',
-              seconds: 30,
-              videoId: 'K2VljzCC16g',
-              searchQuery: 'side plank proper form exercise',
-              joints: ['Épaules', 'Hanches', 'Chevilles'],
-              cue: 'Alignement tête-bassin-chevilles droit, pousse le sol avec l’avant-bras d’appui.'
+              tag: 'Gainage dynamique',
+              name: 'Planche commando / Mountain climber lent',
+              prescription: '3 séries × 40s • Repos 20s',
+              seconds: 40,
+              pose: 'mountain_climber',
+              joints: ['Épaules', 'Lombaires', 'Hanches', 'Genoux'],
+              start: 'En position de planche haute, mains sous les épaules, bassin gainé.',
+              move: 'Ramène lentement un genou vers la poitrine sans creuser le dos ni monter les fesses.',
+              breath: 'Expire à chaque montée de genou, rythme lent et maîtrisé.'
             }
           ]
         },
@@ -2176,46 +2392,50 @@
             {
               id: 'c1',
               tag: 'Stabilité du tronc',
-              name: 'Bird-Dog lent et contrôlé',
+              name: 'Bird-Dog',
               prescription: '3 séries × 45s • Repos 15s',
               seconds: 45,
-              videoId: 'wiFNA3sqjCA',
-              searchQuery: 'bird dog exercise proper form',
+              pose: 'bird_dog',
               joints: ['Épaules', 'Thorax', 'Lombaires', 'Hanches'],
-              cue: 'Allonge bras et jambe opposés à l’horizontale, pause de 2s sans creuser le dos.'
+              start: 'À quatre pattes, mains sous les épaules, genoux sous les hanches, dos plat.',
+              move: 'Allonge simultanément un bras devant et la jambe opposée derrière à l’horizontale.',
+              breath: 'Expire pendant l’extension, maintiens 2 secondes sans cambrer.'
             },
             {
               id: 'c2',
               tag: 'Chaîne postérieure',
-              name: 'Pont fessier sur une jambe',
+              name: 'Pont fessier unilatéral',
               prescription: '2 séries × 35s par jambe',
               seconds: 35,
-              videoId: 'AVAXhy6pl7o',
-              searchQuery: 'single leg glute bridge exercise',
+              pose: 'glute_bridge',
               joints: ['Hanches', 'Genoux', 'Chevilles', 'Lombaires'],
-              cue: 'Pousse fort dans le talon d’appui, aligne épaules-bassin-genou sans cambrer.'
+              start: 'Allongé sur le dos, un pied à plat près du bassin, l’autre jambe tendue.',
+              move: 'Pousse dans le talon pour aligner épaules, bassin et genou sur la même ligne.',
+              breath: 'Expire en montant le bassin, inspire lentement à la descente.'
             },
             {
               id: 'c3',
               tag: 'Proprioception',
-              name: 'Équilibre unipodal (yeux ouverts / fermés)',
+              name: 'Équilibre unipodal yeux fermés',
               prescription: '2 séries × 40s par pied',
               seconds: 40,
-              videoId: '1H3v5M0y3l0',
-              searchQuery: 'single leg balance ankle proprioception',
+              pose: 'single_leg',
               joints: ['Chevilles', 'Genoux', 'Hanches'],
-              cue: 'Genou légèrement fléchi, fixe un point puis ferme les yeux 10s pour intensifier.'
+              start: 'Debout sur une jambe, genou légèrement fléchi, buste droit et regard fixe.',
+              move: 'Stabilise la cheville sans poser le pied libre puis ferme les yeux si tu es stable.',
+              breath: 'Respire lentement pour limiter les oscillations.'
             },
             {
               id: 'c4',
-              tag: 'Renforcement postural',
-              name: 'Gainage superman contrôlé',
+              tag: 'Gainage profond',
+              name: 'Gainage creux (Hollow Hold)',
               prescription: '3 séries × 30s • Repos 20s',
               seconds: 30,
-              videoId: 'z6PJMT2y8GQ',
-              searchQuery: 'superman hold back exercise proper form',
+              pose: 'hollow_hold',
               joints: ['Épaules', 'Thorax', 'Lombaires', 'Hanches'],
-              cue: 'Décolle légèrement buste et cuisses en gardant la nuque longue et le regard au sol.'
+              start: 'Allongé sur le dos, bras tendus derrière la tête, jambes jointes et tendues.',
+              move: 'Décolle légèrement les omoplates et les talons en plaquant les lombaires au sol.',
+              breath: 'Courtes expirations régulières tout en gardant le ventre rentré.'
             }
           ]
         }
@@ -2229,42 +2449,365 @@
         exercises: [
           {
             id: 'm1',
-            tag: 'Respiration & Récupération',
-            name: 'Respiration diaphragmatique (ventrale)',
-            prescription: '3 min • Inspire 4s / Expire 6s',
-            seconds: 60,
-            videoId: '0Ua9bOsZTYg',
-            searchQuery: 'diaphragmatic breathing recovery athletes',
-            joints: ['Thorax', 'Lombaires'],
-            cue: 'Pose une main sur le ventre pour relâcher les épaules et faire baisser la pression.'
+            tag: 'Mobilité douce',
+            name: 'Mobilité douce du dos (Chat-Vache)',
+            prescription: '2 séries × 45s',
+            seconds: 45,
+            pose: 'cat_cow',
+            joints: ['Thorax', 'Lombaires', 'Hanches'],
+            start: 'À quatre pattes, mains sous les épaules, genoux sous les hanches.',
+            move: 'Alterne doucement dos rond puis dos légèrement creusé en mobilisant chaque vertèbre.',
+            breath: 'Inspire en ouvrant la poitrine, expire en arrondissant le dos.'
           },
           {
             id: 'm2',
-            tag: 'Mobilité douce',
-            name: 'Mobilité douce épaules et hanches',
-            prescription: '2 séries × 45s par côté',
-            seconds: 45,
-            videoId: 'Iwr6y_4xW58',
-            searchQuery: 'gentle shoulder and hip mobility warmup',
-            joints: ['Épaules', 'Thorax', 'Hanches'],
-            cue: 'Enchaîne les rotations lentes dans une amplitude confortable sans jamais forcer.'
+            tag: 'Respiration & Récupération',
+            name: 'Respiration diaphragmatique allongée',
+            prescription: '3 min • Inspire 4s / Expire 6s',
+            seconds: 60,
+            pose: 'breathing',
+            joints: ['Thorax', 'Lombaires'],
+            start: 'Allongé sur le dos, genoux pliés, pieds à plat, épaules relâchées.',
+            move: 'Pose les mains sur le ventre et laisse-le se gonfler doucement sans lever la poitrine.',
+            breath: 'Inspire 4 secondes par le nez, expire 6 secondes lentement par la bouche.'
           },
           {
             id: 'm3',
-            tag: 'Étirements dynamiques',
-            name: 'Étirements légers dynamiques pré-match',
-            prescription: '2 séries × 40s',
+            tag: 'Étirement doux',
+            name: 'Étirement des fléchisseurs de hanche',
+            prescription: '2 séries × 40s par côté',
             seconds: 40,
-            videoId: 't_5P4hL5m5Q',
-            searchQuery: 'dynamic stretching handball warmup',
-            joints: ['Hanches', 'Genoux', 'Chevilles'],
-            cue: 'Garde les mouvements fluides pour réveiller les appuis et conserver du tonus.'
+            pose: 'hip_flexor',
+            joints: ['Hanches', 'Genoux', 'Lombaires'],
+            start: 'Un genou au sol (sur tapis), l’autre pied devant à 90°, buste bien vertical.',
+            move: 'Avance légèrement le bassin vers l’avant tout en serrant doucement le fessier arrière.',
+            breath: 'Expire longuement pour relâcher l’avant de la hanche.'
           }
         ]
       };
 
       function getCurrentPlan() {
         return state.matchMode ? MATCH_PLAN : (PLANS[state.cycleDay] || PLANS[0]);
+      }
+
+      /* Moteur de dessin des schémas anatomiques statiques (ZÉRO TEXTE, COULEURS DYNAMIQUES) */
+      function drawSegment(ctx, x1, y1, x2, y2, color, width) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function drawHead(ctx, x, y, r, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawJoint(ctx, x, y, jointColor) {
+        ctx.fillStyle = hexToRgba(jointColor, 0.28);
+        ctx.beginPath();
+        ctx.arc(x, y, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = jointColor;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawFloor(ctx, w, y) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(w - 20, y);
+        ctx.stroke();
+      }
+
+      function drawExerciseSchema(canvas, pose) {
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(260, Math.round(rect.width || canvas.parentElement.clientWidth || 320));
+        const h = 170;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Fond épuré
+        ctx.fillStyle = '#07080b';
+        ctx.fillRect(0, 0, w, h);
+
+        // Ligne de repère centrale très discrète
+        ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(w / 2, 16);
+        ctx.lineTo(w / 2, h - 16);
+        ctx.stroke();
+
+        const cx = w / 2;
+        const floorY = 144;
+        const trunk = '#e4e4e7';
+        const arm = state.theme.accent || '#ff6b00';
+        const leg = state.theme.secondary || '#06b6d4';
+        const joint = '#facc15';
+
+        drawFloor(ctx, w, floorY);
+
+        switch (pose) {
+          case 'ext_rotation': {
+            // Debout de face : coude collé, avant-bras ouvert
+            drawSegment(ctx, cx - 14, 92, cx - 18, floorY, leg, 7);
+            drawSegment(ctx, cx + 14, 92, cx + 18, floorY, leg, 7);
+            drawSegment(ctx, cx, 48, cx, 92, trunk, 9);
+            drawHead(ctx, cx, 30, 12, trunk);
+            // Bras gauche repos
+            drawSegment(ctx, cx - 14, 52, cx - 28, 92, arm, 6.5);
+            // Bras droit en rotation externe
+            drawSegment(ctx, cx + 14, 52, cx + 22, 82, arm, 6.5);
+            drawSegment(ctx, cx + 22, 82, cx + 62, 74, arm, 6.5);
+            drawJoint(ctx, cx + 14, 52, joint);
+            drawJoint(ctx, cx + 22, 82, joint);
+            drawJoint(ctx, cx, 50, joint);
+            break;
+          }
+          case 'open_book': {
+            // Allongé sur le côté, genoux pliés, bras ouvert en grand arc
+            drawSegment(ctx, cx - 44, 120, cx - 8, 120, leg, 7);
+            drawSegment(ctx, cx - 8, 120, cx - 14, 140, leg, 7);
+            drawSegment(ctx, cx - 44, 118, cx + 26, 112, trunk, 9);
+            drawHead(ctx, cx + 42, 108, 11, trunk);
+            // Bras inférieur devant
+            drawSegment(ctx, cx + 20, 112, cx - 26, 94, arm, 6.5);
+            // Bras supérieur ouvert vers le ciel/sol opposé
+            drawSegment(ctx, cx + 20, 112, cx + 52, 62, arm, 6.5);
+            drawJoint(ctx, cx + 20, 112, joint);
+            drawJoint(ctx, cx - 44, 118, joint);
+            drawJoint(ctx, cx - 8, 114, joint);
+            break;
+          }
+          case 'side_plank': {
+            // Planche latérale alignée
+            drawSegment(ctx, cx - 88, 134, cx - 14, 102, leg, 7.5);
+            drawSegment(ctx, cx - 14, 102, cx + 54, 72, trunk, 9.5);
+            drawHead(ctx, cx + 72, 64, 11, trunk);
+            // Bras d'appui
+            drawSegment(ctx, cx + 50, 74, cx + 50, 136, arm, 7);
+            drawSegment(ctx, cx + 50, 136, cx + 74, 136, arm, 7);
+            // Bras libre vers le haut
+            drawSegment(ctx, cx + 50, 74, cx + 50, 32, arm, 6);
+            drawJoint(ctx, cx + 50, 74, joint);
+            drawJoint(ctx, cx - 14, 102, joint);
+            drawJoint(ctx, cx - 88, 134, joint);
+            break;
+          }
+          case 'pallof': {
+            // Debout genoux semi-fléchis, bras tendus devant
+            drawSegment(ctx, cx - 12, 92, cx - 6, 118, leg, 7);
+            drawSegment(ctx, cx - 6, 118, cx - 14, floorY, leg, 7);
+            drawSegment(ctx, cx + 10, 92, cx + 16, 118, leg, 7);
+            drawSegment(ctx, cx + 16, 118, cx + 8, floorY, leg, 7);
+            drawSegment(ctx, cx, 48, cx, 92, trunk, 9);
+            drawHead(ctx, cx + 2, 30, 12, trunk);
+            drawSegment(ctx, cx + 6, 54, cx + 68, 54, arm, 7);
+            // Ligne de tension élastique discrète
+            ctx.strokeStyle = hexToRgba(arm, 0.35);
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cx + 68, 54); ctx.lineTo(cx + 115, 54); ctx.stroke();
+            ctx.setLineDash([]);
+            drawJoint(ctx, cx + 6, 54, joint);
+            drawJoint(ctx, cx, 72, joint);
+            drawJoint(ctx, cx, 92, joint);
+            break;
+          }
+          case 'hip_9090': {
+            // Position 90/90 assise
+            drawSegment(ctx, cx - 10, 128, cx + 44, 128, leg, 7);
+            drawSegment(ctx, cx + 44, 128, cx + 44, 96, leg, 7);
+            drawSegment(ctx, cx - 18, 128, cx - 64, 128, leg, 7);
+            drawSegment(ctx, cx - 64, 128, cx - 64, 140, leg, 7);
+            drawSegment(ctx, cx - 14, 126, cx + 6, 74, trunk, 9.5);
+            drawHead(ctx, cx + 14, 54, 11, trunk);
+            drawSegment(ctx, cx + 2, 86, cx + 32, 118, arm, 6.5);
+            drawJoint(ctx, cx - 14, 126, joint);
+            drawJoint(ctx, cx + 44, 128, joint);
+            drawJoint(ctx, cx - 64, 128, joint);
+            break;
+          }
+          case 'ankle_wall': {
+            // Mur à droite
+            ctx.strokeStyle = 'rgba(255,255,255,0.26)';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(cx + 76, 28); ctx.lineTo(cx + 76, floorY); ctx.stroke();
+            // Jambe arrière
+            drawSegment(ctx, cx - 22, 92, cx - 54, 138, leg, 7);
+            drawSegment(ctx, cx - 54, 138, cx - 80, 138, leg, 7);
+            // Jambe avant vers le mur
+            drawSegment(ctx, cx - 22, 92, cx + 44, 108, leg, 7);
+            drawSegment(ctx, cx + 44, 108, cx + 30, floorY, leg, 7);
+            drawSegment(ctx, cx - 22, 92, cx - 10, 48, trunk, 9);
+            drawHead(ctx, cx - 6, 30, 11, trunk);
+            drawSegment(ctx, cx - 8, 56, cx + 72, 62, arm, 6.5);
+            drawJoint(ctx, cx + 30, floorY - 2, joint);
+            drawJoint(ctx, cx + 44, 108, joint);
+            drawJoint(ctx, cx - 22, 92, joint);
+            break;
+          }
+          case 'lunge_twist': {
+            // Fente dynamique avec rotation du buste et bras au ciel
+            drawSegment(ctx, cx - 12, 108, cx - 62, 138, leg, 7);
+            drawSegment(ctx, cx - 12, 108, cx + 42, 108, leg, 7);
+            drawSegment(ctx, cx + 42, 108, cx + 42, floorY, leg, 7);
+            drawSegment(ctx, cx - 12, 108, cx + 28, 72, trunk, 9);
+            drawHead(ctx, cx + 42, 60, 11, trunk);
+            // Bras bas au sol
+            drawSegment(ctx, cx + 24, 76, cx + 20, floorY - 2, arm, 6.5);
+            // Bras haut vers le ciel
+            drawSegment(ctx, cx + 24, 76, cx + 32, 26, arm, 6.5);
+            drawJoint(ctx, cx - 12, 108, joint);
+            drawJoint(ctx, cx + 24, 76, joint);
+            drawJoint(ctx, cx + 42, 108, joint);
+            break;
+          }
+          case 'mountain_climber': {
+            // Planche haute avec un genou ramené
+            drawSegment(ctx, cx - 24, 96, cx - 84, floorY - 2, leg, 7);
+            drawSegment(ctx, cx - 24, 96, cx + 20, 112, leg, 7);
+            drawSegment(ctx, cx + 20, 112, cx + 4, floorY - 2, leg, 7);
+            drawSegment(ctx, cx - 24, 96, cx + 48, 84, trunk, 9);
+            drawHead(ctx, cx + 66, 78, 11, trunk);
+            drawSegment(ctx, cx + 46, 86, cx + 48, floorY - 2, arm, 7);
+            drawJoint(ctx, cx + 46, 86, joint);
+            drawJoint(ctx, cx - 24, 96, joint);
+            drawJoint(ctx, cx + 20, 112, joint);
+            break;
+          }
+          case 'bird_dog': {
+            // Quatre pattes avec bras avant et jambe arrière tendus
+            drawSegment(ctx, cx - 32, 86, cx - 32, floorY - 2, leg, 7);
+            drawSegment(ctx, cx - 32, 86, cx - 94, 82, leg, 7);
+            drawSegment(ctx, cx - 32, 86, cx + 34, 84, trunk, 9);
+            drawHead(ctx, cx + 52, 78, 11, trunk);
+            drawSegment(ctx, cx + 32, 84, cx + 32, floorY - 2, arm, 6.5);
+            drawSegment(ctx, cx + 32, 84, cx + 96, 80, arm, 6.5);
+            drawJoint(ctx, cx + 32, 84, joint);
+            drawJoint(ctx, cx - 32, 86, joint);
+            drawJoint(ctx, cx + 2, 85, joint);
+            break;
+          }
+          case 'glute_bridge': {
+            // Pont fessier unilatéral
+            drawSegment(ctx, cx + 10, 96, cx + 56, 108, leg, 7);
+            drawSegment(ctx, cx + 56, 108, cx + 56, floorY - 2, leg, 7);
+            drawSegment(ctx, cx + 10, 96, cx + 76, 62, leg, 7);
+            drawSegment(ctx, cx - 54, 134, cx + 10, 96, trunk, 9.5);
+            drawHead(ctx, cx - 72, 134, 11, trunk);
+            drawSegment(ctx, cx - 44, 134, cx + 4, 138, arm, 6.5);
+            drawJoint(ctx, cx + 10, 96, joint);
+            drawJoint(ctx, cx + 56, 108, joint);
+            drawJoint(ctx, cx - 22, 115, joint);
+            break;
+          }
+          case 'single_leg': {
+            // Équilibre sur une jambe
+            drawSegment(ctx, cx, 92, cx + 2, 118, leg, 7);
+            drawSegment(ctx, cx + 2, 118, cx, floorY - 2, leg, 7);
+            drawSegment(ctx, cx, 92, cx - 28, 108, leg, 7);
+            drawSegment(ctx, cx - 28, 108, cx - 22, 128, leg, 7);
+            drawSegment(ctx, cx, 46, cx, 92, trunk, 9);
+            drawHead(ctx, cx, 28, 12, trunk);
+            drawSegment(ctx, cx, 54, cx - 46, 58, arm, 6.5);
+            drawSegment(ctx, cx, 54, cx + 46, 58, arm, 6.5);
+            drawJoint(ctx, cx, floorY - 6, joint);
+            drawJoint(ctx, cx + 2, 118, joint);
+            drawJoint(ctx, cx, 92, joint);
+            break;
+          }
+          case 'hollow_hold': {
+            // Gainage creux (Hollow Hold)
+            drawSegment(ctx, cx + 18, 126, cx + 88, 100, leg, 7.5);
+            ctx.strokeStyle = trunk;
+            ctx.lineWidth = 9.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx - 46, 106);
+            ctx.quadraticCurveTo(cx - 12, 134, cx + 18, 126);
+            ctx.stroke();
+            drawHead(ctx, cx - 60, 96, 11, trunk);
+            drawSegment(ctx, cx - 44, 106, cx - 92, 82, arm, 6.5);
+            drawJoint(ctx, cx - 44, 106, joint);
+            drawJoint(ctx, cx - 10, 128, joint);
+            drawJoint(ctx, cx + 18, 126, joint);
+            break;
+          }
+          case 'cat_cow': {
+            // Dos rond (Chat-Vache) à quatre pattes
+            drawSegment(ctx, cx - 44, 96, cx - 44, floorY - 2, leg, 7);
+            drawSegment(ctx, cx - 44, 96, cx - 78, floorY - 2, leg, 7);
+            ctx.strokeStyle = trunk;
+            ctx.lineWidth = 9.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx - 44, 96);
+            ctx.quadraticCurveTo(cx, 54, cx + 44, 92);
+            ctx.stroke();
+            drawHead(ctx, cx + 60, 86, 11, trunk);
+            drawSegment(ctx, cx + 44, 92, cx + 44, floorY - 2, arm, 7);
+            drawJoint(ctx, cx, 72, joint);
+            drawJoint(ctx, cx - 44, 96, joint);
+            drawJoint(ctx, cx + 44, 92, joint);
+            break;
+          }
+          case 'breathing': {
+            // Allongé genoux pliés, mains sur le ventre
+            drawSegment(ctx, cx + 14, 134, cx + 46, 98, leg, 7);
+            drawSegment(ctx, cx + 46, 98, cx + 64, floorY - 2, leg, 7);
+            drawSegment(ctx, cx - 54, 134, cx + 14, 134, trunk, 9.5);
+            drawHead(ctx, cx - 72, 130, 11, trunk);
+            drawSegment(ctx, cx - 42, 132, cx - 8, 118, arm, 6.5);
+            drawJoint(ctx, cx - 14, 126, joint);
+            drawJoint(ctx, cx - 42, 132, joint);
+            break;
+          }
+          case 'hip_flexor': {
+            // Chevalier servant
+            drawSegment(ctx, cx - 10, 96, cx - 28, 140, leg, 7);
+            drawSegment(ctx, cx - 28, 140, cx - 64, 140, leg, 7);
+            drawSegment(ctx, cx - 10, 96, cx + 40, 100, leg, 7);
+            drawSegment(ctx, cx + 40, 100, cx + 40, floorY - 2, leg, 7);
+            drawSegment(ctx, cx - 10, 96, cx - 10, 48, trunk, 9.5);
+            drawHead(ctx, cx - 10, 30, 11, trunk);
+            drawSegment(ctx, cx - 10, 56, cx + 18, 72, arm, 6.5);
+            drawJoint(ctx, cx - 10, 96, joint);
+            drawJoint(ctx, cx - 28, 138, joint);
+            break;
+          }
+          default: {
+            drawSegment(ctx, cx, 50, cx, 94, trunk, 9);
+            drawHead(ctx, cx, 32, 11, trunk);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawAllExerciseSchemas() {
+        document.querySelectorAll('canvas.schema-canvas').forEach(canvas => {
+          drawExerciseSchema(canvas, canvas.dataset.pose);
+        });
       }
 
       /* En-tête & Streak */
@@ -2290,7 +2833,6 @@
         document.getElementById('jokers-label').textContent = plural(state.jokers, 'Joker', 'Jokers');
         document.getElementById('joker-progress-text').textContent = `${mod} / 7`;
         document.getElementById('joker-progress-fill').style.width = `${(mod / 7) * 100}%`;
-
         document.getElementById('use-joker-btn').disabled = state.jokers <= 0 || doneToday;
 
         const weekStrip = document.getElementById('week-strip');
@@ -2303,15 +2845,9 @@
           const cell = document.createElement('div');
           let cls = 'day-cell';
           let icon = letters[d.getDay()];
-          if (status === 'done') {
-            cls += ' done';
-            icon = '🔥';
-          } else if (status === 'joker') {
-            cls += ' joker';
-            icon = '🛡️';
-          } else if (offset === 0) {
-            cls += ' today';
-          }
+          if (status === 'done') { cls += ' done'; icon = '🔥'; }
+          else if (status === 'joker') { cls += ' joker'; icon = '🛡️'; }
+          else if (offset === 0) { cls += ' today'; }
           cell.className = cls;
           cell.innerHTML = `<span>${icon}</span><span class="day-num">${d.getDate()}</span>`;
           weekStrip.appendChild(cell);
@@ -2339,7 +2875,7 @@
         showJokerFeedback(`1 joker utilisé ! Série maintenue à ${state.streak} ${plural(state.streak, 'jour', 'jours')}.`);
       };
 
-      /* Rendu de l'onglet Entraînement */
+      /* Rendu Entraînement */
       function renderTraining() {
         renderHeader();
         renderStreak();
@@ -2377,31 +2913,29 @@
               </button>
               <button type="button" class="ex-timer-btn" onclick="startExerciseTimer('${ex.id}')">⏱️ ${ex.seconds}s</button>
             </div>
-            <div class="media-frame">
-              <img
-                src="${ex.imageUrl}"
-                alt="${ex.name}"
-                loading="lazy"
-                onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='none'; if (this.parentElement.querySelector('.media-fallback')) this.parentElement.querySelector('.media-fallback').classList.add('show');"
-              />
-              <div class="media-overlay">
-                <span class="media-title">${ex.name}</span>
-                <span class="media-source">Photo libre de droits</span>
-              </div>
-              <div class="media-fallback">
-                <div class="media-fallback-icon">${ex.icon || '🤾'}</div>
-                <div class="media-fallback-title">${ex.name}</div>
-                <div class="media-fallback-sub">Mode hors ligne • Image indisponible</div>
-              </div>
+            <div class="schema-frame">
+              <canvas class="schema-canvas" data-pose="${ex.pose}" width="360" height="170"></canvas>
+            </div>
+            <div class="color-legend">
+              <span class="legend-item"><span class="swatch" style="background: var(--trunk);"></span>Tronc</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--accent);"></span>Bras</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--secondary);"></span>Jambes</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--joint);"></span>Articulations actives</span>
+            </div>
+            <div class="desc-box">
+              <div><strong>Départ :</strong> ${ex.start}</div>
+              <div><strong>Mouvement :</strong> ${ex.move}</div>
+              <div><strong>Respiration :</strong> ${ex.breath}</div>
             </div>
             <div class="joints-bar">
-              <span class="joints-prefix">Articulations :</span>
+              <span class="joints-prefix">Zones :</span>
               ${badgesHtml}
             </div>
-            <p class="exercise-cue">${ex.cue}</p>
           `;
           list.appendChild(card);
         });
+
+        drawAllExerciseSchemas();
 
         const validateBtn = document.getElementById('validate-btn');
         if (state.lastCompletedDate === getTodayISO()) {
@@ -2456,13 +2990,7 @@
       };
 
       /* Chronomètre fixe */
-      const chrono = {
-        preset: 45,
-        remaining: 45,
-        running: false,
-        intervalId: null,
-        label: 'Chrono • Prêt (45s)'
-      };
+      const chrono = { preset: 45, remaining: 45, running: false, intervalId: null, label: 'Chrono • Prêt (45s)' };
 
       function formatMMSS(sec) {
         const s = Math.max(0, Math.floor(sec));
@@ -2474,11 +3002,9 @@
         document.getElementById('chrono-label').textContent = chrono.label;
         const pct = chrono.preset > 0 ? (chrono.remaining / chrono.preset) * 100 : 100;
         document.getElementById('chrono-progress').style.width = `${Math.max(0, Math.min(100, pct))}%`;
-
         [30, 45, 60, 90].forEach(val => {
           document.getElementById(`preset-${val}`).classList.toggle('active', chrono.preset === val);
         });
-
         const btn = document.getElementById('chrono-start-btn');
         btn.textContent = chrono.running ? 'Pause' : 'Démarrer';
         btn.classList.toggle('running', chrono.running);
@@ -2547,7 +3073,7 @@
         renderChrono();
       };
 
-      /* Courbe d'évolution haute résolution (<canvas>) */
+      /* Courbe d'évolution */
       function buildEvolutionSeries() {
         const metric = state.evolutionMetric;
         if (metric === 'prep') {
@@ -2631,10 +3157,11 @@
           canvas.height = Math.round(h * dpr);
         }
 
+        const accent = state.theme.accent || '#ff6b00';
         const ctx = canvas.getContext('2d');
         ctx.save();
         ctx.scale(dpr, dpr);
-        ctx.fillStyle = '#08090c';
+        ctx.fillStyle = '#07080b';
         ctx.fillRect(0, 0, w, h);
 
         const padL = 32, padR = 16, padT = 18, padB = 28;
@@ -2652,7 +3179,7 @@
           ctx.strokeStyle = 'rgba(255,255,255,0.08)';
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-          ctx.fillStyle = '#8b93a7';
+          ctx.fillStyle = '#9097a8';
           ctx.fillText(String(Math.round(ratio * maxVal)), padL - 7, y);
         }
 
@@ -2664,8 +3191,8 @@
 
         if (coords.length > 0) {
           const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-          grad.addColorStop(0, 'rgba(255, 107, 0, 0.36)');
-          grad.addColorStop(1, 'rgba(255, 107, 0, 0)');
+          grad.addColorStop(0, hexToRgba(accent, 0.36));
+          grad.addColorStop(1, hexToRgba(accent, 0));
           ctx.beginPath();
           ctx.moveTo(coords[0].x, padT + plotH);
           coords.forEach((c, i) => {
@@ -2681,7 +3208,7 @@
           ctx.fillStyle = grad;
           ctx.fill();
 
-          ctx.strokeStyle = '#ff6b00';
+          ctx.strokeStyle = accent;
           ctx.lineWidth = 2.8;
           ctx.beginPath();
           coords.forEach((c, i) => {
@@ -2704,11 +3231,11 @@
             ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.stroke();
           }
-          ctx.fillStyle = active ? '#ffffff' : '#ff6b00';
+          ctx.fillStyle = active ? '#ffffff' : accent;
           ctx.beginPath(); ctx.arc(c.x, c.y, active ? 5.2 : 4, 0, Math.PI * 2); ctx.fill();
 
           if (coords.length <= 7 || idx === 0 || idx === coords.length - 1 || idx % 2 === 0) {
-            ctx.fillStyle = active ? '#ffffff' : '#8b93a7';
+            ctx.fillStyle = active ? '#ffffff' : '#9097a8';
             ctx.fillText(c.xLabel, c.x, padT + plotH + 8);
           }
         });
@@ -2829,9 +3356,7 @@
         state.stats.goals = (Number(state.stats.goals) || 0) + g;
         state.stats.assists = (Number(state.stats.assists) || 0) + a;
 
-        oppEl.value = '';
-        gEl.value = '';
-        aEl.value = '';
+        oppEl.value = ''; gEl.value = ''; aEl.value = '';
         selectedEvoIndex = null;
         saveState();
         playBeep(660, 0.09);
@@ -2900,6 +3425,7 @@
             if (parsed && typeof parsed === 'object') {
               localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
               loadState();
+              applyTheme(state.theme);
               renderTraining();
               renderProfile();
               playEndChord();
@@ -2913,6 +3439,15 @@
       };
 
       /* Modales */
+      window.openThemeModal = function () {
+        applyTheme(state.theme);
+        document.getElementById('theme-modal').classList.add('open');
+      };
+
+      window.closeThemeModal = function () {
+        document.getElementById('theme-modal').classList.remove('open');
+      };
+
       window.openIosModal = function () {
         document.getElementById('ios-modal').classList.add('open');
       };
@@ -2934,6 +3469,7 @@
         state = getDefaultState();
         selectedEvoIndex = null;
         saveState();
+        applyTheme(state.theme);
         closeResetModal();
         renderTraining();
         renderProfile();
@@ -2947,16 +3483,13 @@
         document.getElementById('nav-training').classList.toggle('active', isTraining);
         document.getElementById('nav-profile').classList.toggle('active', !isTraining);
         document.getElementById('chrono-dock').classList.toggle('hidden', !isTraining);
-
-        if (isTraining) {
-          renderTraining();
-        } else {
-          renderProfile();
-        }
+        if (isTraining) renderTraining();
+        else renderProfile();
       };
 
       document.addEventListener('DOMContentLoaded', function () {
         loadState();
+        applyTheme(state.theme);
         checkStandaloneBanner();
         renderChrono();
         renderTraining();
@@ -2964,6 +3497,7 @@
         switchTab('training');
 
         window.addEventListener('resize', function () {
+          drawAllExerciseSchemas();
           if (activeTab === 'profile') drawEvolutionChart();
         });
       });
