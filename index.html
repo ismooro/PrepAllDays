@@ -2362,7 +2362,6 @@
           const badgesHtml = ex.joints
             .map(j => `<span class="joint-badge"><span class="joint-dot"></span>${j}</span>`)
             .join('');
-          const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.searchQuery)}`;
 
           const card = document.createElement('article');
           card.className = 'exercise-card' + (checked ? ' checked' : '');
@@ -2378,19 +2377,22 @@
               </button>
               <button type="button" class="ex-timer-btn" onclick="startExerciseTimer('${ex.id}')">⏱️ ${ex.seconds}s</button>
             </div>
-            <div class="video-frame">
-              <iframe
-                src="https://www.youtube.com/embed/${ex.videoId}?rel=0&modestbranding=1&playsinline=1"
-                title="Démonstration : ${ex.name}"
+            <div class="media-frame">
+              <img
+                src="${ex.imageUrl}"
+                alt="${ex.name}"
                 loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen>
-              </iframe>
-            </div>
-            <div class="video-link-row">
-              <a class="yt-search-link" href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer">
-                ▶ Voir plus de démos sur YouTube
-              </a>
+                onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='none'; if (this.parentElement.querySelector('.media-fallback')) this.parentElement.querySelector('.media-fallback').classList.add('show');"
+              />
+              <div class="media-overlay">
+                <span class="media-title">${ex.name}</span>
+                <span class="media-source">Photo libre de droits</span>
+              </div>
+              <div class="media-fallback">
+                <div class="media-fallback-icon">${ex.icon || '🤾'}</div>
+                <div class="media-fallback-title">${ex.name}</div>
+                <div class="media-fallback-sub">Mode hors ligne • Image indisponible</div>
+              </div>
             </div>
             <div class="joints-bar">
               <span class="joints-prefix">Articulations :</span>
